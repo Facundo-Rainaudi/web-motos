@@ -750,3 +750,253 @@ textarea:focus {
         height: 2.5rem;
     }
 }
+
+/* ============================================================
+   10. Panel de filtros de la vitrina (spec 02, RF-11 y RF-12).
+   ============================================================ */
+/* Aspecto de panel (pedido por el usuario, 2026-10-21): título arriba y
+   filas separadas por hairlines, igual que el resto del sitio. Los campos
+   van apilados de a uno en todos los anchos: la grilla la maneja el layout
+   de la vitrina (sección 11), no el panel. */
+.filter-bar {
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+}
+
+.filter-bar-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+/* Cada fila es una sección del panel con su línea de separación; el
+   padding vertical marca el ritmo y evita apretar el contenido contra el
+   hairline. */
+.filter-row {
+    border-top: 1px solid var(--color-line);
+    padding: var(--space-3) 0;
+}
+
+/* Dentro del panel los labels no llevan el margen del resto del sitio: el
+   ritmo lo ponen el padding de la fila y el gap del grupo. */
+.filter-bar label {
+    margin: 0;
+}
+
+/* Grupo plegable (Condición, Moneda, Precio): <details> nativo, funciona
+   sin JavaScript. En grilla, el resumen y los campos se apilan con el mismo
+   gap de la escala. */
+.filter-group {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+/* El resumen es la fila-cliqueable de la categoría, con chevron a la
+   derecha; se le quitan los marcadores nativos del navegador. */
+.filter-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+    color: var(--color-ink);
+}
+
+.filter-group-title::-webkit-details-marker {
+    display: none; /* Safari */
+}
+
+/* Chevron propio: gira 180° cuando el grupo está abierto (respuesta a la
+   acción del usuario, única forma de movimiento admitida por el sistema). */
+.filter-group-title::after {
+    content: "⌄";
+    color: var(--color-ink-soft);
+    font-size: var(--text-lg);
+    line-height: 1;
+    transition: transform 0.15s;
+}
+
+.filter-group[open] > .filter-group-title::after {
+    transform: rotate(180deg);
+}
+
+/* "Solo disponibles": texto a la izquierda y palanca a la derecha. El
+   checkbox real queda oculto pero enfocable; su foco visible se dibuja en
+   la palanca (accesibilidad con Teclado). */
+.filter-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+}
+
+.filter-check input[type="checkbox"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    cursor: pointer;
+}
+
+/* La palanca: pista blanca con borde pizarra (apagada) y pista petróleo con
+   perilla blanca (encendida) — mismo acento que el foco y los precios. */
+.filter-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 1.35rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-ink-soft);
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.filter-switch::after {
+    content: "";
+    position: absolute;
+    top: 2.5px;
+    left: 2.5px;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-ink-soft);
+    transition: transform 0.15s, background 0.15s;
+}
+
+.filter-check input:checked + .filter-switch {
+    background: var(--color-accent);
+    border-color: var(--color-accent-strong);
+}
+
+.filter-check input:checked + .filter-switch::after {
+    transform: translateX(0.9rem);
+    background: #ffffff;
+}
+
+/* Foco visible: el input está oculto, así el aro se dibuja sobre la
+   palanca para que el recorrido con Teclado se vea igual que en los demás
+   campos (RNF-2, habilidad "Teclado"). */
+.filter-check input:focus-visible + .filter-switch {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Acciones al fondo del panel, separadas por su hairline como una fila
+   más: botón ancho completo (es la acción principal del panel) y debajo el
+   enlace de limpiar, centrado. */
+.filter-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    border-top: 1px solid var(--color-line);
+    padding-top: var(--space-3);
+}
+
+/* Modificador nuevo de .button: ancho completo para acciones de panel. */
+.button-block {
+    display: block;
+    width: 100%;
+    margin-top: 0;
+    text-align: center;
+}
+
+/* "Limpiar filtros" sigue siendo un enlace de acción (petróleo oscuro),
+   no un segundo botón compitiendo con "Aplicar". */
+.filter-clear {
+    color: var(--color-accent-strong);
+    font-weight: 700;
+    text-align: center;
+    padding: var(--space-1) 0;
+}
+
+/* Contador de resultados (RF-13): subtítulo gris y liviano bajo el título
+   de la página, como en los paneles de mercado — informa sin competir ni
+   con el título ni con el precio. */
+.feed-count {
+    margin: 0 0 var(--space-4);
+    color: var(--color-ink-soft);
+    font-size: var(--text-lg);
+    font-weight: 400;
+}
+
+/* ============================================================
+   11. Vitrina: filtros a la izquierda, catálogo a la derecha
+       (opción elegida por el usuario, 2026-10-21).
+   ============================================================ */
+/* Base (celular, < 768 px): una sola columna — el panel de filtros arriba y
+   las motos debajo. */
+.vitrina-layout {
+    display: grid;
+    gap: var(--space-4);
+}
+
+/* El listado también es grilla: una tarjeta por fila en celular. */
+#bike-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+}
+
+/* El margen inferior es de la lista apilada de siempre; en grilla el
+   espacio entre tarjetas lo pone el gap, así no quedan dobles. */
+#bike-list .bike-card {
+    margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+    /* Sólo la vitrina se ensancha para vivir de a dos columnas: el resto de
+       las páginas sigue en los 760 px de siempre (:has lo detecta). */
+    .site-main:has(.vitrina-layout) {
+        max-width: 1400px;
+    }
+
+    /* Columna izquierda de ancho fijo para el panel; a la derecha el
+       contador, los estados y el catálogo. align-items: start deja la
+       columna lista para que el panel se quede pegado al hacer scroll. */
+    .vitrina-layout {
+        grid-template-columns: 250px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    /* El panel se queda a la vista mientras se recorre el catálogo, con un
+       margen arriba para no pegarse al borde. */
+    .vitrina-filters {
+        position: sticky;
+        top: var(--space-3);
+    }
+}
+
+/* Catálogo de a dos por fila recién cuando hay lugar para que cada tarjeta
+   mida bien; a partir de 1280 px caben tres y a 1560 px, cuatro — como en
+   los paneles de mercado de referencia. */
+@media (min-width: 1024px) {
+    #bike-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-4);
+    }
+}
+
+@media (min-width: 1280px) {
+    #bike-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1560px) {
+    #bike-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

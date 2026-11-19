@@ -1,49 +1,105 @@
 <?php
-// public/index.php — vitrina pública (RF-4, H1): primeras 20 motos ordenadas
-// por creación (más reciente primero) y el resto entra con scroll infinito
-// desde js/feed.js contra api/bikes.php (RNF-3). Cualquiera, con o sin
-// sesión, puede verla.
+// public/index.php — vitrina pública (RF-4, H1; spec 02, RF-11 a RF-13):
+// primeras 20 motos ordenadas por creación (más reciente primero), con
+// búsqueda y filtros opcionales que llegan en la URL, y el resto entra con
+// scroll infinito desde js/feed.js contra api/bikes.php (RNF-3).
+// Cualquiera, con o sin sesión, puede verla.
 
 declare(strict_types=1);
 
 require __DIR__ . '/../src/bootstrap.php';
 session_start_secure();
 
-// El listado de la vitrina: sin parámetros en la URL, el listado completo
-// del RF-4. Los filtros de búsqueda (spec 02) se conectan en la etapa 1.
-$bikes = list_bikes_feed(db_connect(), [], 20, null);
-$lastId = $bikes === [] ? null : (int) $bikes[count($bikes) - 1]['id'];
+// Selección de la vitrina (spec 02): los parámetros de la URL pasan por el
+// parseo puro de filters.php; lo ausente o inválido queda en null y la
+// vitrina se muestra completa — una URL con basura nunca rompe la pantalla
+// (RF-12).
+$filters = parse_feed_filters($_GET);
 
-$pageTitle = 'Bike Center — Motos en venta';
+// Hay selección activa cuando al menos un parámetro quedó informado; sólo
+// entonces se muestra el contador de resultados (RF-13).
+$hasSelection = array_filter($filters, static fn ($value) => $value !== null) !== [];
+
+$db = db_connect();
+
+// El listado: filtrado con la selección activa o, sin ella, el completo del
+// RF-4 (mismo orden y misma primera tanda de a lo sumo 20).
+$bikes = list_bikes_feed($db, $filters, 20, null);
+
+// Contador de resultados (RF-13): sólo se calcula con selección activa, así
+// la vitrina de siempre no paga la consulta de más.
+$total = $hasSelection ? count_bikes_matching($db, $filters) : null;
+
+// Estado vacío con prioridad (RF-13): si el sitio no tiene ninguna moto
+// publicada, manda el mensaje del RF-4 aunque la URL traiga filtros. La
+// consulta sin filtros sólo se hace cuando la selección no devolvió nada.
+$sitioVacio = $bikes === [] && (!$hasSelection || count_bikes_matching($db, []) === 0);
+
+// Centinela del scroll (RNF-3): se emite cuando la primera tanda vino llena
+// (20), que es la única señal de que puede haber más. Con selección activa
+// también desde la etapa 2 (RF-13): feed.js reenvía los parámetros de la URL
+// al pedir la tanda, así el scroll sólo carga motos de la misma selección.
+$puedeCargarMas = count($bikes) === 20;
+
+$pageTitle = 'Bike Center';
 require __DIR__ . '/../views/header.php';
 ?>
 <section>
-    <h1>Motos en venta</h1>
+    <!-- Layout de la vitrina (decisión visual del usuario): filtros en la
+         columna izquierda y motos a la derecha; en celular (<768 px) se
+         apila y la barra queda arriba, como siempre. -->
+    <div class="vitrina-layout">
+        <aside class="vitrina-filters" aria-label="Búsqueda y filtros">
+            <?php require __DIR__ . '/../views/filter_bar.php'; ?>
+        </aside>
 
-    <?php if ($bikes === []): ?>
-        <!-- Estado vacío: invita a publicar la primera (RF-4). -->
-        <p class="empty-state">
-            Todavía no hay motos publicadas.
-            <?php if (current_user_id() !== null): ?>
-                <a href="/publish.php">Publicá la primera</a>.
+        <div class="vitrina-results">
+            <?php if ($sitioVacio): ?>
+                <!-- Estado vacío del RF-4: invita a publicar la primera. -->
+                <p class="empty-state">
+                    Todavía no hay motos publicadas.
+                    <?php if (current_user_id() !== null): ?>
+                        <a href="/publish.php">Publicá la primera</a>.
+                    <?php else: ?>
+                        <a href="/register.php">Creá tu cuenta</a> y publicá la primera.
+                    <?php endif; ?>
+                </p>
+            <?php elseif ($hasSelection && $total === 0): ?>
+                <!-- Estado vacío de búsqueda (RF-11): mensaje propio, distinto
+                     del del RF-4, con salida: limpiar vuelve al listado
+                     completo. -->
+                <p class="empty-state">
+                    No encontramos motos que coincidan con tu búsqueda.
+                    <a href="/">Limpiar filtros</a>.
+                </p>
             <?php else: ?>
-                <a href="/register.php">Creá tu cuenta</a> y publicá la primera.
-            <?php endif; ?>
-        </p>
-    <?php else: ?>
-        <div id="bike-list"
-             data-last-id="<?= $lastId ?? '' ?>"
-             data-has-more="<?= count($bikes) === 20 ? '1' : '0' ?>">
-            <?php foreach ($bikes as $bike): ?>
-                <?php require __DIR__ . '/../views/bike_card.php'; ?>
-            <?php endforeach; ?>
-        </div>
+                <?php if ($hasSelection): ?>
+                    <!-- Contador con singular y plural correctos (RF-13). -->
+                    <p class="feed-count">
+                        <?= (int) $total ?> moto<?= (int) $total === 1 ? '' : 's' ?> encontrada<?= (int) $total === 1 ? '' : 's' ?>
+                    </p>
+                <?php endif; ?>
 
-        <!-- El centinela marca el final de la lista: cuando se ve en pantalla,
-             feed.js pide la siguiente tanda al endpoint JSON. -->
-        <div id="feed-sentinel" aria-hidden="true"></div>
-        <p id="feed-status" class="muted" role="status"></p>
-        <script src="/js/feed.js" defer></script>
-    <?php endif; ?>
+                <!-- El listado es una grilla de catálogo: una tarjeta por fila
+                     en celular, dos a partir de 1024 px (ver style.css). -->
+                <div id="bike-list"
+                     data-last-id="<?= (int) $bikes[count($bikes) - 1]['id'] ?>"
+                     data-has-more="<?= $puedeCargarMas ? '1' : '0' ?>">
+                    <?php foreach ($bikes as $bike): ?>
+                        <?php require __DIR__ . '/../views/bike_card.php'; ?>
+                    <?php endforeach; ?>
+                </div>
+
+                <?php if ($puedeCargarMas): ?>
+                    <!-- El centinela marca el final de la lista: cuando se ve en
+                         pantalla, feed.js pide la siguiente tanda al endpoint
+                         JSON. -->
+                    <div id="feed-sentinel" aria-hidden="true"></div>
+                    <p id="feed-status" class="muted" role="status"></p>
+                    <script src="/js/feed.js" defer></script>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </div>
 </section>
 <?php require __DIR__ . '/../views/footer.php';

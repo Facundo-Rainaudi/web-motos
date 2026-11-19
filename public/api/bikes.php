@@ -1,11 +1,15 @@
 <?php
 // public/api/bikes.php — salida JSON del scroll infinito (RNF-3, H10).
 //
-// GET /api/bikes.php[?before=<id>] devuelve hasta 20 motos más viejas que el
-// cursor y un flag `has_more` para que el navegador sepa si pide otra tanda.
-// No requiere sesión: la vitrina es pública. El paginado por clave (id menor
-// al último de la tanda) evita repetir o perder motos aunque se publiquen
-// nuevas mientras se baja.
+// GET /api/bikes.php[?filtros...&before=<id>] devuelve hasta 20 motos más
+// viejas que el cursor y un flag `has_more` para que el navegador sepa si
+// pide otra tanda. Acepta los MISMOS parámetros de filtro que la vitrina
+// (buscar, condition, currency, min_price, max_price, solo_disponibles,
+// ver specs/02-search-filters/plan.md): al bajar el scroll, feed.js los
+// reenvía en la URL, así la tanda siguiente sólo trae motos que pasan la
+// misma selección (RF-13, RNF-7). No requiere sesión: la vitrina es
+// pública. El paginado por clave (id menor al último de la tanda) evita
+// repetir o perder motos aunque se publiquen nuevas mientras se baja.
 
 declare(strict_types=1);
 
@@ -16,10 +20,11 @@ header('Content-Type: application/json; charset=utf-8');
 $before = isset($_GET['before']) ? (int) $_GET['before'] : null;
 
 try {
+    // Los mismos filtros de la página: parse_feed_filters() ignora "before"
+    // por lista blanca, así que el cursor y la selección conviven sin pisarse.
+    $filters = parse_feed_filters($_GET);
     // Se pide una fila de más: si llega 21 es que aún queda listado.
-    // Los filtros de la selección activa se conectan en la etapa 2 (spec 02):
-    // por ahora la tanda sigue siendo el listado completo del RF-4.
-    $rows = list_bikes_feed(db_connect(), [], 21, $before);
+    $rows = list_bikes_feed(db_connect(), $filters, 21, $before);
     $hasMore = count($rows) > 20;
     $rows = array_slice($rows, 0, 20);
 

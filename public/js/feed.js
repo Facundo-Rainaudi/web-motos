@@ -3,8 +3,11 @@
 // Observa un centinela al final de la lista: cuando aparece en pantalla pide
 // la siguiente tanda a /api/bikes.php con el id de la última moto (paginado
 // por clave, así nada se repite ni se pierde) y agrega las tarjetas al
-// listado. Se usa textContent y createElement, nunca innerHTML: un título o
-// una marca con etiquetas HTML se muestra como texto literal.
+// listado. Los parámetros de la selección activa viajan en la propia URL de
+// la página (RNF-7): se reenvían en cada petición para que el scroll sólo
+// cargue motos que pasan los mismos filtros (RF-13, spec 02). Se usa
+// textContent y createElement, nunca innerHTML: un título o una marca con
+// etiquetas HTML se muestra como texto literal.
 (function () {
     'use strict';
 
@@ -85,7 +88,15 @@
         loading = true;
         setMessage('Cargando más motos…');
 
-        fetch('/api/bikes.php?before=' + lastId)
+        // Los parámetros de la selección activa (buscar, condition, currency,
+        // min_price, max_price, solo_disponibles) se copian tal cual desde la
+        // URL de la página y sólo se agrega el cursor "before": así la tanda
+        // siguiente trae motos de la MISMA selección (RF-13) y "Limpiar
+        // filtros" (un link a /) sigue funcionando.
+        var params = new URLSearchParams(window.location.search);
+        params.set('before', String(lastId));
+
+        fetch('/api/bikes.php?' + params.toString())
             .then(function (response) {
                 return response.json();
             })

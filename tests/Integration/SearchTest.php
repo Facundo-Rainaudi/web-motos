@@ -194,4 +194,38 @@ describe('list_bikes_feed con filtros (RF-11, RF-12)', function () {
 
         expect($titles)->toBe(['Usada vieja']);
     });
+
+    it('las tandas filtradas no repiten ni pierden aunque entren motos nuevas en el medio', function () {
+        $db = test_db();
+        $userId = search_owner_id();
+
+        // Cinco usadas-USD de la selección y dos usadas-ARS que quedan fuera.
+        foreach ([0, 1, 2, 3, 4] as $i) {
+            seed_search_bike($db, $userId, $i, "USD Bike $i", 'Yamaha', 'used', 1000.0, 'USD');
+        }
+        seed_search_bike($db, $userId, 5, 'ARS Bike 5', 'Yamaha', 'used', 1000.0, 'ARS');
+        seed_search_bike($db, $userId, 6, 'ARS Bike 6', 'Yamaha', 'used', 1000.0, 'ARS');
+
+        $filters = parse_feed_filters(['condition' => 'used', 'currency' => 'USD']);
+
+        // Tanda 1: las dos más recientes de la selección.
+        $page1 = list_bikes_feed($db, $filters, 2, null);
+        expect(array_column($page1, 'title'))->toBe(['USD Bike 4', 'USD Bike 3']);
+
+        // Mientras se recorren las tandas llegan dos publicaciones nuevas:
+        // una de la selección (la más nueva del feed) y otra que no pasa los
+        // filtros. Ninguna debe expulsar ni duplicar motos del recorrido
+        // empezado (RNF-3): la de la selección sólo aparecería en una página
+        // inicial fresca.
+        seed_search_bike($db, $userId, 100, 'USD Bike nueva', 'Yamaha', 'used', 1000.0, 'USD');
+        seed_search_bike($db, $userId, 101, 'ARS Bike nueva', 'Yamaha', 'used', 1000.0, 'ARS');
+
+        $page2 = list_bikes_feed($db, $filters, 2, (int) $page1[1]['id']);
+        $page3 = list_bikes_feed($db, $filters, 2, (int) $page2[1]['id']);
+
+        $all = array_merge(array_column($page1, 'title'), array_column($page2, 'title'), array_column($page3, 'title'));
+        expect($all)->toBe(['USD Bike 4', 'USD Bike 3', 'USD Bike 2', 'USD Bike 1', 'USD Bike 0'])
+            // El contador consulta en el momento y sí ve las 6 de la selección.
+            ->and(count_bikes_matching($db, $filters))->toBe(6);
+    });
 });

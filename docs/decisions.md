@@ -8,6 +8,10 @@
   y mezclaría motos de otra selección. En la etapa 1 se muestra la primera
   tanda filtrada server-side (mejora progresiva) y sin "ver más"; el RF-13
   se completa recién en la etapa 2.
+  ✅ Completado en la etapa 2 (2026-10-21): `api/bikes.php` aplica los
+  mismos filtros y `feed.js` reenvía `location.search` con
+  `URLSearchParams`, así que el centinela ya se emite con selección y el
+  scroll sólo carga motos de la misma selección.
 - **El contador sólo consulta con selección activa**: la vitrina de siempre
   (RF-4) no paga `count_bikes_matching()`, así su costo no cambia.
 - **Precios del filtro con `type="text"` + `inputmode="decimal"`**: el sitio

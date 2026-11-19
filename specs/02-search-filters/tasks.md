@@ -55,7 +55,7 @@ de cada decisión y `spec.md` para los criterios de aceptación.
 
 ## Etapa 1 — Pantalla de la vitrina (RF-11 a RF-13)
 
-- [ ] **1.1 Barra de filtros**: `views/filter_bar.php` con formulario GET
+- [x] **1.1 Barra de filtros**: `views/filter_bar.php` con formulario GET
   hacia `/`: campo `q`, selects de condición y moneda, dos inputs de precio,
   checkbox "Solo disponibles", botón "Aplicar filtros" y link "Limpiar
   filtros" a `/`; valores re-poblados desde el array parseado; labels con
@@ -63,8 +63,13 @@ de cada decisión y `spec.md` para los criterios de aceptación.
   RF: RF-11, RF-12.
   Hecho cuando: con JS apagado la barra busca y filtra igual (submit
   normal), y recargar con parámetros muestra la selección re-poblada.
+  ✅ Hecho (2026-10-21): `views/filter_bar.php` con los seis campos del
+  contrato de parámetros; precios con `type="text"` + `inputmode="decimal"`
+  (aceptan la coma del RF-3, que `type="number"` rechazaría) y "Limpiar
+  filtros" como link a `/`. Cubierto por `VitrinaTest` (barra siempre
+  presente, valores re-pueblados) y verificado con curl.
 
-- [ ] **1.2 Index con selección**: `public/index.php` lee `$_GET` con
+- [x] **1.2 Index con selección**: `public/index.php` lee `$_GET` con
   `parse_feed_filters()`, pide el listado y el contador, y renderiza barra +
   contador ("N motos encontradas", singular/plural) + estados vacíos
   (sin resultados con su mensaje y limpiar; sitio vacío manda el del RF-4) y
@@ -74,45 +79,105 @@ de cada decisión y `spec.md` para los criterios de aceptación.
   muestra "sin resultados" con limpiar, `/?condition=new&currency=USD`
   combina filtros, `/?condition=banana&min=abc` se ve como la vitrina
   completa (basura ignorada) y la URL sin parámetros se ve igual que hoy.
+  ✅ Hecho (2026-10-21): `index.php` arma `$filters` con el parseo puro y
+  `$hasSelection` decide contador y consulta extra; prioridad del estado
+  vacío del RF-4 sobre "sin resultados" cuando el sitio no tiene motos.
+  El centinela del scroll se emite sólo en el listado completo con más
+  páginas: con selección activa llega recién en la etapa 2, cuando feed.js
+  conserve los parámetros (hasta entonces el scroll mezclaría motos de otra
+  selección).
 
-- [ ] **1.3 Estilo de la barra**: `public/css/style.css` con la guía de la
+- [x] **1.3 Estilo de la barra**: `public/css/style.css` con la guía de la
   skill `web-design`: mobile-first (375 px campos apilados, ≥ 640 px fila),
   tokens existentes, foco visible, estados vacío/error coherentes con el
   sistema de diseño; `docs/design.md` registra lo nuevo si lo hay.
   RF: RNF-2 (aplicado), RF-13.
   Hecho cuando: la vitrina se ve sin scroll horizontal a 375 px y 1280 px,
   todos los campos tienen label visible y el foco se ve en Teclado.
+  ✅ Hecho (2026-10-21): sección 10 de `style.css`: la barra reutiliza la
+  superficie `.card`, los campos y el botón existentes, y sólo se agrega la
+  grilla mobile-first (375 px apilada; ≥ 640 px "Buscar" en fila propia y
+  el resto en 4 columnas). Primer checkbox del sitio (label-envoltorio +
+  `accent-color` petróleo). Todo registrado en `docs/design.md`.
+  ✏️ Ampliado (2026-10-21, tras feedback del usuario: la barra full-width
+  arriba "no quedó bien"): layout de dos columnas —opción C— en la sección
+  11 de `style.css`: filtros en columna izquierda de 250 px con la card
+  *sticky* desde 768 px, catálogo de dos tarjetas por fila desde 1024 px,
+  apilado en móvil; la grilla interna de la barra queda sólo para la
+  ventana 640-767 px.
+  ✏️ Iteración 2 (2026-10-21, con referencia visual del usuario): el panel
+  adopta el aspecto de los mercados de moto — título "Filtros", filas con
+  hairlines, grupos plegables (`<details>` nativos, abiertos con selección
+  activa) y palanca para "Solo disponibles"; botón "Aplicar filtros" ancho
+  completo al fondo. El catálogo pasa a 2/3/4 tarjetas por fila
+  (1024/1280/1560 px) con `main` a 1400 px. Secciones 10 y 11 de
+  `style.css` reescritas.
 
-- [ ] **1.4 Recorrido de pantalla**: verificar con curl y en navegador los
+- [x] **1.4 Recorrido de pantalla**: verificar con curl y en navegador los
   criterios del RF-11 y RF-12, incluidos los casos límite de la spec
   (texto con `<script>` se muestra literal, texto de más de 80 recortado,
   rango invertido ignorado).
   RF: RF-11, RF-12.
   Hecho cuando: la checklist de casos límite correspondiente queda en verde
   y los resultados quedan anotados en `tasks.md` al estilo de la spec 01.
+  ✅ Hecho (2026-10-21) con curl sobre `php -S localhost:8000` y la base de
+  desarrollo (29 motos):
+  - [x] `/` sin parámetros: barra presente, sin contador, igual que siempre.
+  - [x] `/?q=ninja`: "2 motos encontradas" y sólo las 2 Ninjas.
+  - [x] `/?condition=new&currency=USD`: filtros combinados ("4 motos
+        encontradas").
+  - [x] `/?q=zzz`: "No encontramos motos que coincidan con tu búsqueda"
+        con "Limpiar filtros", sin el aviso del RF-4.
+  - [x] `/?condition=banana&min=abc`: basura ignorada, vitrina completa.
+  - [x] `/?min=5000&max=1000`: rango invertido ignorado, vitrina completa.
+  - [x] `/?status=available`: 28 de 29 (la vendida excluida) y el checkbox
+        re-poblado con tilde.
+  - [x] `/?q=<script>alert(1)</script>`: el campo devuelve el valor escapado
+        (`&lt;script&gt;…`), literal y sin ejecutar.
+  - [x] `/?q=` + 100 caracteres: el campo re-puebla con 80 (recorte).
+  - Pendiente del usuario: recorrido visual en navegador a 375 px y 1280 px
+    (sin scroll horizontal y foco visible con Teclado).
 
 ## Etapa 2 — Scroll filtrado (RF-13)
 
-- [ ] **2.1 API con filtros**: `public/api/bikes.php` aplica el mismo
+- [x] **2.1 API con filtros**: `public/api/bikes.php` aplica el mismo
   `parse_feed_filters()` a `$_GET` y pasa los filtros a `list_bikes_feed()`;
   la respuesta JSON no cambia de forma.
   RF: RF-13, RNF-7.
   Hecho cuando: `curl '/api/bikes.php?q=...&condition=used'` devuelve solo
   la tanda filtrada con su `has_more` correcto.
+  ✅ Hecho 2026-10-21: tests nuevos en `FeedTest` ("api/bikes.php con
+  filtros": tanda filtrada con la forma del JSON intacta, paginado filtrado
+  de 25 usadas en 2 tandas con 3 publicadas en el medio que no expulsan ni
+  duplican, y basura con el mismo comportamiento que en la página).
+  `parse_feed_filters()` ignora `before` por lista blanca, así que cursor y
+  selección conviven. Curl en dev: 13 usadas+USD, `q=ninja` → 2, basura →
+  listado completo.
 
-- [ ] **2.2 Feed que reenvía la selección**: `public/js/feed.js` arma la URL
+- [x] **2.2 Feed que reenvía la selección**: `public/js/feed.js` arma la URL
   de "ver más" conservando los parámetros actuales de la página
   (`URLSearchParams` de `location.search`) y agregando `before`.
   RF: RF-13.
   Hecho cuando: en navegador, filtrando y bajando el scroll, entran solo
   motos de la selección y el "limpiar" vuelve al listado completo.
+  ✅ Hecho 2026-10-21 (código): `feed.js` copia `location.search` con
+  `URLSearchParams` y agrega `before`; `index.php` vuelve a emitir el
+  centinela con selección activa (se quitó el gate de la etapa 1) y
+  `VitrinaTest` quedó invertido (con selección y tanda llena hay
+  centinela). `node --check` limpio. ⏳ Falta el recorrido en navegador
+  (parte del 3.1, cierre).
 
-- [ ] **2.3 Paginación filtrada con tests**: cubrir en
+- [x] **2.3 Paginación filtrada con tests**: cubrir en
   `tests/Integration/SearchTest.php` que las tandas con filtros activos no
   repiten ni pierden motos aunque se publiquen nuevas en el medio.
   RF: RF-13, RNF-3.
   Hecho cuando: el test recorre dos tandas filtradas sin duplicados y la
   suite completa sigue en verde.
+  ✅ Hecho 2026-10-21: test "las tandas filtradas no repiten ni pierden
+  aunque entren motos nuevas en el medio" (recorrido de 3 tandas sobre 5
+  usadas-USD con usadas nuevas entrando en el medio; la de la selección
+  queda fuera del cursor y el contador la ve). Suite completa: 134 tests /
+  336 aserciones en verde.
 
 ## Etapa 3 — Cierre de la spec (RF-11 a RF-13, RNF-7 a RNF-9)
 

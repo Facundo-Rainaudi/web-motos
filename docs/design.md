@@ -55,6 +55,45 @@ además, uno de los "tales" de diseño genérico que marca la skill
   `:focus-visible` en todo lo interactivo (accesibilidad con Teclado).
 - **Movimiento solo como respuesta**: transiciones únicamente en botones
   (hover/press) y foco; nada que se mueva sin que el usuario actúe.
+- **Panel de filtros tipo mercado** (spec 02, 2026-10-21, iteración 2 tras
+  ver una referencia del usuario): la barra pasó a ser un panel con título
+  "Filtros" y filas separadas por hairlines. Los grupos Condición, Moneda y
+  Precio son `<details>` nativos (se pliegan sin JavaScript) que nacen
+  **abiertos** cuando traen una opción activa, para que la selección se vea
+  al recargar. "Solo disponibles" quedó como palanca (switch) hecha con CSS
+  puro sobre un checkbox real: pista blanca con borde pizarra apagada y
+  pista petróleo con perilla blanca encendida. Al fondo, "Aplicar filtros"
+  como botón ancho completo (nuevo modificador `.button-block`) y "Limpiar
+  filtros" como enlace centrado debajo. La grilla interna de 4 columnas se
+  retiró: la disposición la maneja el layout de la vitrina (sección 11).
+- **Layout de vitrina: filtros a la izquierda, catálogo a la derecha**
+  (opción elegida por el usuario el 2026-10-21, tras probar la barra
+  full-width arriba): en ≥ 768 px el panel vive en una columna izquierda de
+  250 px con `position: sticky` (se queda a la vista mientras se hace
+  scroll) y el listado a la derecha; en < 768 px se apila como antes. El
+  `main` se ensancha a 1400 px sólo en la vitrina
+  (`.site-main:has(.vitrina-layout)`), así el resto de las páginas mantiene
+  sus 760 px. El catálogo crece por breakpoints como en los paneles de
+  mercado de referencia: **2 tarjetas por fila desde 1024 px, 3 desde
+  1280 px y 4 desde 1560 px** (recién ahí hay ancho para que cada tarjeta
+  mida bien). Ver sección 11.
+- **Fuera de alcance de la imagen de referencia**: el selector de orden
+  ("Newest First") y el alternador grilla/lista de la captura no se
+  implementan — la spec 02 fija un único orden (más nuevo) y el alternador
+  exigiría JS nuevo fuera del alcance.
+- **Primer checkbox del sitio convertido en palanca** (2026-10-21): el input
+  sigue siendo un `checkbox` real (envía `status=available` en la URL) pero
+  queda visualmente oculto (patrón 1 px + `clip-path`) y su cara visible es
+  `.filter-switch`, una palanca de CSS; el foco de Teclado se dibuja sobre
+  la palanca (`:focus-visible + .filter-switch`) para no perder accesibilidad.
+- **Precios de filtro con `type="text"` + `inputmode="decimal"`** (2026-10-21):
+  `type="number"` rechazaría la coma decimal que el sitio acepta al
+  publicar (RF-3); con el teclado numérico del celular alcanza.
+- **Contador `.feed-count` como subtítulo de página** (2026-10-21, iteración
+  2): `--text-lg` en peso 400 y gris, justo bajo el título — informa "N motos
+  encontradas" sin competir con el H1 ni con el precio petróleo.
+- **"Limpiar filtros" es enlace, no botón** (2026-10-21): no compite con
+  "Aplicar filtros"; usa el mismo petróleo oscuro de los enlaces de acción.
 
 ## Reglas para estilos nuevos
 - Nada de colores o espaciados sueltos: usar variables (agregar en `:root`

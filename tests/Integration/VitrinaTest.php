@@ -1,0 +1,207 @@
+<?php
+// tests/Integration/VitrinaTest.php
+// Spec 02, etapa 1 (RF-11 a RF-13): la pantalla de la vitrina con selección
+// activa. Incluye public/index.php con $_GET puesto (mismo patrón que
+// call_feed_api) y revisa el HTML renderizado: barra de filtros siempre
+// presente, contador con singular/plural solo con selección activa, mensajes
+// propios de "sin resultados" (priorizando el del RF-4 si el sitio está
+// vacío), basura en la URL ignorada, valores re-poblados como texto literal
+// y centinela del scroll solo cuando queda listado por cargar.
+
+declare(strict_types=1);
+
+/**
+ * Dueño de prueba de la vitrina. Idempotente: si el usuario del test ya se
+ * creó (beforeEach vacía las tablas entre tests, no dentro), devuelve el id
+ * existente en vez de re-registrar el mismo correo.
+ */
+function vitrina_owner_id(): int
+{
+    $pdo = test_db();
+    $stmt = $pdo->prepare('SELECT id FROM users WHERE email = :email');
+    $stmt->execute(['email' => 'vitrina-owner@x.com']);
+    $existing = $stmt->fetchColumn();
+
+    if ($existing !== false) {
+        return (int) $existing;
+    }
+
+    return (int) register_user($pdo, 'Owner Vitrina', 'vitrina-owner@x.com', 'moto2026', '1155555555')['user_id'];
+}
+
+/**
+ * Crea UNA moto para la vitrina. $order define la fecha de creación
+ * (0 = la más vieja), así cada test controla el orden del listado.
+ */
+function vitrina_seed_bike(
+    PDO $pdo,
+    int $order,
+    string $title = 'Moto de prueba',
+    string $brand = 'Marca',
+    string $condition = 'used',
+    float $price = 1000.0,
+    string $currency = 'USD',
+    string $status = 'available'
+): int {
+    $stmt = $pdo->prepare(
+        'INSERT INTO bikes (user_id, title, brand, `condition`, price, currency, description, status, created_at)
+         VALUES (:user_id, :title, :brand, :condition, :price, :currency, "Moto de prueba de vitrina.", :status, :created_at)'
+    );
+    $stmt->execute([
+        'user_id' => vitrina_owner_id(),
+        'title' => $title,
+        'brand' => $brand,
+        'condition' => $condition,
+        'price' => number_format($price, 2, '.', ''),
+        'currency' => $currency,
+        'status' => $status,
+        'created_at' => date('Y-m-d H:i:s', strtotime('2026-09-01 00:00:00') + $order * 60),
+    ]);
+
+    return (int) $pdo->lastInsertId();
+}
+
+/**
+ * Renderiza la vitrina como la vería un visitante: apunta la página a la base
+ * de tests, pone $_GET con los parámetros recibidos y devuelve su HTML.
+ */
+function call_vitrina(array $get): string
+{
+    putenv('BIKE_CENTER_DB=bike_center_test');
+    $_GET = $get;
+    ob_start();
+    include dirname(__DIR__, 2) . '/public/index.php';
+    $html = ob_get_clean();
+    putenv('BIKE_CENTER_DB');
+
+    return $html;
+}
+
+describe('index.php con selección (RF-11 a RF-13)', function () {
+    it('muestra la barra de filtros siempre y sin contador sin selección', function () {
+        $html = call_vitrina([]);
+
+        // Los seis campos del contrato (RNF-7) y el envío GET a la raíz,
+        // dentro del layout de dos columnas (filtros a la izquierda).
+        expect($html)->toContain('class="vitrina-layout"')
+            ->toContain('class="vitrina-filters"')
+            ->toContain('<form class="filter-bar card" method="get" action="/">')
+            ->toContain('name="q"')
+            ->toContain('name="condition"')
+            ->toContain('name="currency"')
+            ->toContain('name="min"')
+            ->toContain('name="max"')
+            ->toContain('name="status"')
+            ->toContain('Aplicar filtros')
+            ->toContain('Limpiar filtros')
+            // Sin selección activa no hay contador (RF-13).
+            ->not->toContain('motos encontradas');
+    });
+
+    it('lista solo las coincidencias y muestra el contador en plural', function () {
+        vitrina_seed_bike(test_db(), 0, 'Yamaha FZ 25', 'Yamaha');
+        vitrina_seed_bike(test_db(), 1, 'FZ Mono', 'Yamaha');
+        vitrina_seed_bike(test_db(), 2, 'Honda CB 190', 'Honda');
+
+        $html = call_vitrina(['q' => 'fz']);
+
+        expect($html)->toContain('2 motos encontradas')
+            ->toContain('Yamaha FZ 25')
+            ->toContain('FZ Mono')
+            ->not->toContain('Honda CB 190');
+    });
+
+    it('usa el singular cuando coincide una sola moto', function () {
+        vitrina_seed_bike(test_db(), 0, 'Yamaha FZ 25', 'Yamaha');
+
+        expect(call_vitrina(['q' => 'fz']))->toContain('1 moto encontrada');
+    });
+
+    it('sin resultados muestra el mensaje propio con opción de limpiar', function () {
+        vitrina_seed_bike(test_db(), 0, 'Yamaha FZ 25', 'Yamaha');
+
+        $html = call_vitrina(['q' => 'zzz']);
+
+        expect($html)->toContain('No encontramos motos')
+            ->toContain('Limpiar filtros')
+            // El aviso del RF-4 (sin publicaciones) es otro estado.
+            ->not->toContain('Todavía no hay motos publicadas');
+    });
+
+    it('con el sitio vacío manda el mensaje del RF-4 aunque haya filtros', function () {
+        $html = call_vitrina(['q' => 'zzz']);
+
+        expect($html)->toContain('Todavía no hay motos publicadas')
+            ->not->toContain('No encontramos motos');
+    });
+
+    it('ignora los parámetros con basura y muestra la vitrina completa', function () {
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+        vitrina_seed_bike(test_db(), 1, 'Moto B', 'Beta');
+
+        $html = call_vitrina(['condition' => 'banana', 'min' => 'abc', 'status' => 'sold']);
+
+        expect($html)->not->toContain('motos encontradas')
+            ->toContain('Moto A')
+            ->toContain('Moto B');
+    });
+
+    it('devuelve el texto de búsqueda al campo como literal, sin etiquetas', function () {
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+
+        $html = call_vitrina(['q' => '<script>alert(1)</script>']);
+
+        // El valor viaja escapado en el input; el navegador lo muestra como
+        // texto y nunca lo ejecuta (RF-11, seguridad de la constitución).
+        expect($html)->toContain('value="&lt;script&gt;alert(1)&lt;/script&gt;"')
+            ->not->toContain('<script>alert(1)');
+    });
+
+    it('re-puebla los grupos, selects y palanca con la selección activa', function () {
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+
+        $html = call_vitrina([
+            'condition' => 'used',
+            'currency' => 'USD',
+            'min' => '1.5',
+            'status' => 'available',
+        ]);
+
+        expect($html)->toContain('value="used" selected')
+            ->toContain('value="USD" selected')
+            ->toContain('value="available" checked')
+            ->toContain('value="1.50"')
+            // Los grupos con selección activa nacen abiertos (visible al
+            // recargar); sin selección van plegados.
+            ->toContain('<details class="filter-group" open')
+            ->and(call_vitrina([]))->not->toContain('<details class="filter-group" open');
+    });
+
+    it('no emite el centinela de scroll cuando no queda listado por cargar', function () {
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+
+        // Menos de 20 motos: la página mostró todo, no hay "ver más".
+        expect(call_vitrina([]))->not->toContain('id="feed-sentinel"');
+    });
+
+    it('emite el centinela en el listado sin selección que sigue creciendo', function () {
+        for ($i = 0; $i < 20; $i++) {
+            vitrina_seed_bike(test_db(), $i, 'Moto ' . $i, 'Alpha');
+        }
+
+        expect(call_vitrina([]))->toContain('id="feed-sentinel"');
+    });
+
+    it('con selección activa emite el centinela para seguir dentro de la misma selección', function () {
+        for ($i = 0; $i < 20; $i++) {
+            vitrina_seed_bike(test_db(), $i, 'FZ ' . $i, 'Yamaha');
+        }
+
+        // Etapa 2 (RF-13): feed.js reenvía los parámetros de la URL al pedir
+        // la tanda, así que el scroll con selección ya es seguro: se emite
+        // el centinela igual que en el listado completo.
+        expect(call_vitrina(['q' => 'fz']))
+            ->toContain('id="feed-sentinel"')
+            ->toContain('data-has-more="1"');
+    });
+});

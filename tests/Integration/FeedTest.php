@@ -46,11 +46,16 @@ function seed_feed_bikes(PDO $pdo, int $userId, int $count, int $startMinute = 0
  * Pide el JSON del endpoint como lo haría el navegador (RNF-3).
  * El endpoint usa db_connect() (la base real de la app), así que durante la
  * llamada se lo apunta a la base de tests con BIKE_CENTER_DB.
+ * $get permite simular la selección activa de la vitrina (spec 02, etapa 2):
+ * los mismos parámetros que recibe la página.
  */
-function call_feed_api(?int $before): array
+function call_feed_api(?int $before, array $get = []): array
 {
     putenv('BIKE_CENTER_DB=bike_center_test');
-    $_GET = $before === null ? [] : ['before' => (string) $before];
+    if ($before !== null) {
+        $get['before'] = (string) $before;
+    }
+    $_GET = $get;
     ob_start();
     include dirname(__DIR__, 2) . '/public/api/bikes.php';
     $raw = ob_get_clean();
@@ -171,5 +176,85 @@ describe('api/bikes.php (RNF-3)', function () {
 
         expect($empty['bikes'])->toBe([])
             ->and($empty['has_more'])->toBeFalse();
+    });
+});
+
+describe('api/bikes.php con filtros (RF-13, RNF-7)', function () {
+    /**
+     * Inserta una moto con condición y moneda elegidas para armar mezclas
+     * de selección (las motos del feed por defecto son todas usadas/USD).
+     */
+    function seed_filtered_bike(PDO $pdo, int $userId, string $title, string $condition, string $currency, int $startMinute = 0): int
+    {
+        $stmt = $pdo->prepare(
+            'INSERT INTO bikes (user_id, title, brand, `condition`, price, currency, description, created_at)
+             VALUES (:user_id, :title, "Yamaha", :condition, 1000.00, :currency, "Moto de prueba.", :created_at)'
+        );
+        $stmt->execute([
+            'user_id' => $userId,
+            'title' => $title,
+            'condition' => $condition,
+            'currency' => $currency,
+            'created_at' => date('Y-m-d H:i:s', strtotime('2026-09-01 00:00:00') + $startMinute * 60),
+        ]);
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    it('devuelve sólo la tanda filtrada sin cambiar la forma del JSON', function () {
+        $db = test_db();
+        $userId = feed_owner_id();
+        seed_feed_bikes($db, $userId, 2);
+        seed_filtered_bike($db, $userId, 'Nueva destacada', 'new', 'ARS', 10);
+
+        $data = call_feed_api(null, ['condition' => 'used', 'currency' => 'USD']);
+
+        // Sólo las que pasan los filtros: la nueva-ARS no entra.
+        expect(array_column($data['bikes'], 'title'))->toBe(['Moto feed 1', 'Moto feed 0'])
+            ->and($data['has_more'])->toBeFalse()
+            // La forma del JSON no cambió: mismas claves de arriba y por moto.
+            ->and(array_keys($data))->toBe(['bikes', 'has_more'])
+            ->and(array_keys($data['bikes'][0]))->toBe(['id', 'title', 'brand', 'price', 'currency', 'status', 'photo', 'url']);
+    });
+
+    it('pagina con filtros sin repetir ni perder motos aunque se publiquen nuevas en el medio', function () {
+        $db = test_db();
+        $userId = feed_owner_id();
+        $usedIds = seed_feed_bikes($db, $userId, 25);
+
+        $first = call_feed_api(null, ['condition' => 'used']);
+
+        // Mientras el navegador recorre las tandas, otro vendedor publica
+        // tres usadas más (las más nuevas del feed): no deben expulsar ni
+        // duplicar motos del recorrido ya empezado (RNF-3).
+        $newIds = array_map(
+            fn (int $i): int => seed_filtered_bike($db, $userId, 'Recién publicada ' . $i, 'used', 'USD', 500 + $i),
+            [0, 1, 2]
+        );
+
+        $second = call_feed_api((int) $first['bikes'][19]['id'], ['condition' => 'used']);
+
+        $all = array_merge(array_column($first['bikes'], 'id'), array_column($second['bikes'], 'id'));
+        expect(count($first['bikes']))->toBe(20)
+            ->and($first['has_more'])->toBeTrue()
+            ->and(count($second['bikes']))->toBe(5)
+            ->and($second['has_more'])->toBeFalse()
+            ->and($all)->toBe(array_values(array_unique($all)))
+            ->and(array_diff($usedIds, $all))->toBe([])
+            ->and(array_intersect($all, $newIds))->toBe([]);
+    });
+
+    it('ignora basura en la API igual que en la página (misma URL, mismo comportamiento)', function () {
+        $db = test_db();
+        $userId = feed_owner_id();
+        seed_feed_bikes($db, $userId, 3);
+        seed_filtered_bike($db, $userId, 'Nueva destacada', 'new', 'ARS', 10);
+
+        // Todo basura descartable por lista blanca: condición desconocida,
+        // precios ilegibles y comodines sueltos en q.
+        $garbage = call_feed_api(null, ['condition' => 'banana', 'min_price' => 'abc', 'q' => '%%']);
+        $plain = call_feed_api(null);
+
+        expect(array_column($garbage['bikes'], 'id'))->toBe(array_column($plain['bikes'], 'id'));
     });
 });

@@ -56,6 +56,24 @@
   sin build. Se ejecutan **después de cerrar la spec 02**, una por vez con
   la política de la constitución.
 
+- **Spec 02, etapa 2: el scroll sigue la selección** (RF-13):
+  `public/api/bikes.php` aplica el mismo `parse_feed_filters()` a `$_GET`
+  (ignora `before` por lista blanca, así cursor y selección conviven) y
+  pasa los filtros a `list_bikes_feed()`, con la respuesta JSON intacta;
+  `public/js/feed.js` arma la URL del "ver más" con `URLSearchParams` de
+  `location.search` y agrega `before`: cada tanda siguiente sólo trae motos
+  de la misma selección. `index.php` vuelve a emitir el centinela con
+  selección activa (se quitó el gate transitorio de la etapa 1). Tests
+  nuevos: sección "api/bikes.php con filtros" en `FeedTest` (tanda filtrada
+  con la forma del JSON, paginado de 25 usadas en 2 tandas con 3
+  publicadas en el medio que no expulsan ni duplican, y basura con el
+  mismo comportamiento que en la página), `VitrinaTest` invertido (con
+  selección y tanda llena hay centinela) y "las tandas filtradas no
+  repiten ni pierden aunque entren motos nuevas en el medio" en
+  `SearchTest`. `node --check` limpio; curl en dev: 13 usadas+USD,
+  `q=ninja` → 2 Ninjas, basura → listado completo. Suite: 134 tests /
+  336 aserciones. Queda el recorrido en navegador (cierre, 3.1).
+
 ## 2026-10-20
 - **Spec 02 aprobada y con plan técnico**: el usuario aprobó el borrador de
   `specs/02-search-filters/spec.md` y se generó `plan.md` (contrato de
