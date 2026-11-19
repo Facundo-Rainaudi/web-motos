@@ -1,5 +1,19 @@
 # Decisiones de diseño
 
+## 2026-11-19 — Congelamiento del proceso (decisión del usuario)
+
+- **La documentación de proceso queda congelada tras cerrar la spec 02**:
+  `specs/`, `changelog.md`, `decisions.md` y compañía dejan de actualizarse
+  con cada cambio porque el costo de mantenerlos al día era mayor que su
+  valor para la entrega. A partir de ahora los cambios menores van directo
+  al código y sólo un cambio relevante suma una entrada al changelog; la
+  excepción quedó escrita en `AGENTS.md` y en el punto 2 de la
+  constitución, para que las reglas no contradigan la práctica.
+- **Los 4 refactors de `docs/maintenance.md` no se ejecutan antes de la
+  entrega** (decisión del usuario): son mejoras internas que no se ven en
+  la presentación y el priorizar cerrar la spec. Quedan anotados como
+  mejoras futuras.
+
 ## 2026-11-19 — Spec 02: cierre
 
 - **El recorrido de cierre no dejó decisiones nuevas**: los 83 checks en

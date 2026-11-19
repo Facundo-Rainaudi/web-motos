@@ -27,6 +27,17 @@
   Quedan para el usuario el recorrido visual a 375/1280 px y el scroll
   en navegador real (ya anotados en 1.4 y 2.2).
 
+- **Proceso congelado y README de entrega (decisión del usuario)**: tras
+  cerrar la spec 02, la documentación de proceso deja de actualizarse con
+  cada cambio. `AGENTS.md` ahora pide registro en el changelog sólo para
+  cambios relevantes, aclara que no hay spec activa y habilita que los
+  arreglos menores vayan directo al código; el punto 2 de la constitución
+  suma esa misma excepción y `docs/maintenance.md` registra que los 4
+  refactors no se ejecutan antes de la entrega (mejoras futuras). Nuevo
+  `README.md` (estaba vacío) con funcionalidades, cómo levantar el sitio,
+  tests, estructura e índice de documentación; `src/config.example.php`
+  pasó a `root/root` para calzar con `docker-compose.yml` de fábrica.
+
 ## 2026-10-21
 
 - **Spec 02, etapa 1: la vitrina ya busca y filtra** (tests primero). Nuevo

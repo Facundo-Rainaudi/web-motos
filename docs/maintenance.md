@@ -1,5 +1,9 @@
 # Mantenimiento — pendientes de refactor y diseño
 
+> **2026-11-19 — Decisión del usuario**: los 4 refactors de este listado
+> **no se ejecutan antes de la entrega**. Quedan registrados como mejoras
+> futuras; el proyecto se presenta tal cual está.
+
 Tareas de mantenimiento **sin historia de usuario**: no son features, por eso
 no viven en `specs/`. Se registraron el 2026-10-21 por pedido del usuario y
 se ejecutan **después de cerrar la spec 02**, de a una por vez, con la

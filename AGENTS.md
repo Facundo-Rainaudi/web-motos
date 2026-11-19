@@ -42,8 +42,16 @@ Stack obligatorio: PHP (back), MySQL, HTML y CSS (front), JavaScript.
 - Subida de archivos: validar tipo real de imagen y tamaño, y renombrar
   el archivo con un nombre generado por el servidor.
 
+## Estado del proyecto (2026-11-19)
+- Specs 01 y 02 **cerradas**: la documentación de `specs/` y `docs/` está
+  congelada y ya no se actualiza con cada cambio.
+- Modo mantenimiento/entrega: los cambios menores (bugs, ajustes
+  visuales, retoques) van directo al código, sin spec nueva. Un feature
+  real sí vuelve a merecer una spec (borrador en `specs/NN-nombre/`).
+
 ## Reglas
-- Leé `docs/constitution.md` y la spec activa en `specs/` antes de tocar código.
+- Leé `docs/constitution.md` antes de tocar código. No hay spec activa:
+  las specs 01 y 02 están cerradas.
 - Podés redactar specs nuevas como borrador, pero no modifiques una spec
   ya aprobada sin pedido explícito.
 - No agregues dependencias ni cambies el esquema de la base sin actualizar
@@ -53,8 +61,7 @@ Stack obligatorio: PHP (back), MySQL, HTML y CSS (front), JavaScript.
 - Para cualquier cambio visual, cargá la skill frontend-design
 
 ## Al terminar cualquier tarea
-- Corré `php -l` en los archivos que tocaste.
-- Recorré los criterios de aceptación de la spec activa y reportá cuáles
-  cumplen y cuáles no.
-- Registrá el cambio en `docs/changelog.md` y cualquier decisión de diseño
-  en `docs/decisions.md`.
+- Corré `php -l` en los archivos que tocaste; `composer test` si tocó lógica.
+- Registrá en `docs/changelog.md` sólo los cambios relevantes (feature,
+  arreglo visible o decisión); los retoques menores no necesitan registro
+  ni decisión en `docs/decisions.md`.

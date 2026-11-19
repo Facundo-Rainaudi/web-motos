@@ -4,5 +4,5 @@ return [
     'port' => 3307,
     'dbname' => 'bike_center',
     'user' => 'root',
-    'password' => '',
+    'password' => 'root', // coincide con MYSQL_ROOT_PASSWORD de docker-compose.yml
 ];
