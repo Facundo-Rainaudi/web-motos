@@ -181,7 +181,7 @@ de cada decisión y `spec.md` para los criterios de aceptación.
 
 ## Etapa 3 — Cierre de la spec (RF-11 a RF-13, RNF-7 a RNF-9)
 
-- [ ] **3.1 Recorrido final**: checklist completo de los criterios del
+- [x] **3.1 Recorrido final**: checklist completo de los criterios del
   RF-11, RF-12 y RF-13 (combinando búsqueda, los cinco filtros, contador,
   limpiar, URL compartible y scroll), más los RNF-7 (contrato y topes),
   RNF-8 (XSS y SQL preparado, verificación de parámetros truchos) y RNF-9
@@ -189,14 +189,69 @@ de cada decisión y `spec.md` para los criterios de aceptación.
   RF: todos.
   Hecho cuando: todos los criterios quedan anotados en verde en esta
   tarea, al estilo de la etapa 6 de la spec 01.
+  ✅ Hecho (2026-11-19): recorrido con curl contra `php -S localhost:8000`
+  y la base de desarrollo (30 motos): **83 checks en verde, 0 en rojo**.
+  Resumen por requisito:
+  - **RF-11**: barra siempre presente y sin contador/sin estado vacío en
+    la vitrina completa (regresión del RF-4, 20 tarjetas + centinela);
+    `q=ninja/NINJA/InJa` con contador igual al SQL (2, sin distinguir
+    mayúsculas) y cotejo de la tabla `utf8mb4_unicode_ci` insensible a
+    acentos; espacios, `%` y `_` solos no seleccionan (comodines
+    quitados); `q=zzz` con el mensaje propio de "sin resultados" + link
+    de limpiar y sin contador en cero; `<script>alert(1)</script>`
+    devuelto escapado en el campo (`&lt;script&gt;…`), sin etiqueta viva
+    y buscado literal; 100 caracteres recortados a 80 (value= de 88
+    bytes).
+  - **RF-12**: `condition=used` = 22 con tanda llena y centinela;
+    `used+USD` = 13 con todas las tarjetas en USD; basura ignorada sin
+    romper la pantalla (`condition=banana`, `min=abc`, `min=-500`,
+    `max=1000.999`, rango invertido 5000>1000); coma decimal idéntica al
+    punto (`min=1000,50` = `min=1000.50`); `status=available` = 28 con
+    checkbox re-poblado, cero etiquetas "Vendida" y la CB300f ausente;
+    búsqueda + filtros combinados contra el SQL (1 moto y el caso 0 con
+    estado vacío); la tarjeta filtrada conserva clase, marca, precio y
+    badge del RF-4.
+  - **RF-13**: singular "1 moto encontrada"; "Limpiar filtros" con
+    selección activa; URL compartible re-poblada completa (q, los 3
+    selects con `selected`, precios normalizados `1000.50`/`99999.00`,
+    checkbox con tilde y los 3 `<details>` naciendo abiertos); centinela
+    emitido con selección y tanda llena, ausente en resultado corto ( sin
+    `feed.js` y `data-has-more=0`) y en resultado vacío.
+  - **Scroll/API**: `api/bikes.php?condition=used&currency=USD` devuelve
+    las 13 con `has_more=false` y los ids exactos del SQL ordenado;
+    `condition=used` en tandas de 20 + cursor `before=4` con las 2
+    restantes = 22 ids sin repetir ni perder; `limit=5&offset=10` no
+    cambian la tanda (20 de código, RNF-7); basura y `q=zzz` con JSON
+    válido (`bikes=[]`, `has_more=false`).
+  - **RNF-8**: `q=' OR 1=1--` y `min=1000) OR (1=1` responden 200 sin
+    error SQL ni fatal, sin volcar nada (búsqueda literal / precio
+    descartado); revisado en `bike_model.php` que todos los valores van
+    atados por PDO (nunca concatenados) y el texto sale de `filters.php`
+    ya sin comodines.
+  - **RNF-9**: los 4 índices definidos en `sql/schema.sql`; el EXPLAIN de
+    la consulta filtrada usa `idx_bikes_condition,idx_bikes_price`; tanda
+    filtrada en 0.002 s (tope: 2 s).
+  - Cubierto por tests (no reproducible en dev con 30 motos): sitio
+    vacío con prioridad del RF-4 (`VitrinaTest`) y regresión del RF-4
+    sin parámetros (`FeedTest`).
+  Quedan como recorrido manual del usuario los ítems ya anotados en 1.4
+  y 2.2: verificación visual a 375 px y 1280 px y el scroll en navegador
+  real.
 
-- [ ] **3.2 Sintaxis y suite**: `php -l` en todos los PHP tocados por la
+- [x] **3.2 Sintaxis y suite**: `php -l` en todos los PHP tocados por la
   spec y `composer test` completo.
   RF: constitución, principio 4.
   Hecho cuando: cero errores de sintaxis y la suite entera en verde.
+  ✅ Hecho (2026-11-19): `php -l` en los 43 archivos PHP del proyecto
+  (0 errores) y `composer test` completo en verde: **134 tests / 336
+  aserciones**.
 
-- [ ] **3.3 Registro en docs**: `docs/changelog.md` con la entrega de la
+- [x] **3.3 Registro en docs**: `docs/changelog.md` con la entrega de la
   spec 02 y `docs/decisions.md` con las decisiones nuevas de implementación;
   esta `tasks.md` con todas las tareas marcadas.
   RF: proceso.
   Hecho cuando: los tres documentos quedan al día con lo construido.
+  ✅ Hecho (2026-11-19): entrada de cierre de la spec 02 en
+  `docs/changelog.md`, sección "Spec 02: cierre" en `docs/decisions.md`
+  (sin decisiones nuevas de diseño; el recorrido confirmó las vigentes) y
+  las 22 tareas de esta `tasks.md` marcadas.

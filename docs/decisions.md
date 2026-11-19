@@ -1,5 +1,19 @@
 # Decisiones de diseño
 
+## 2026-11-19 — Spec 02: cierre
+
+- **El recorrido de cierre no dejó decisiones nuevas**: los 83 checks en
+  verde confirmaron las decisiones vigentes de la spec (lista blanca por
+  parámetro en `filters.php`, precios normalizados con `validate_price`,
+  contador sólo con selección activa, tanda de 20 siempre de código y
+  paginado por clave sobre el resultado filtrado) sin ningún ajuste de
+  diseño.
+- **El checklist de la etapa 3 se hizo con un script de curl y SQL en vez
+  de a mano**: los criterios de RF-11 a RF-13 y RNF-7 a RNF-9 se verifican
+  contra la app corriendo y la base de desarrollo, y un script los deja
+  reproducibles y completos; es desechable y no se versiona, el registro
+  de lo que quedó verde queda en `tasks.md` (tarea 3.1).
+
 ## 2026-10-21 — Spec 02 etapa 1: pantalla de la vitrina
 
 - **El centinela del scroll no se emite con selección activa** hasta que la

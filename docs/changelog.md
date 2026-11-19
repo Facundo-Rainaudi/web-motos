@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-11-19
+
+- **Spec 02 cerrada: búsqueda y filtros de la vitrina (etapa 3)**. Recorrido
+  de aceptación automatizado con curl contra `php -S localhost:8000` y la
+  base de desarrollo (30 motos): **83 checks en verde, 0 en rojo**.
+  RF-11: búsqueda sin distinguir mayúsculas y acentos (contador = SQL),
+  espacios y comodines `%`/`_` que no seleccionan, recorte a 80, estado
+  "sin resultados" propio con salida y `<script>` devuelto escapado.
+  RF-12: los 5 filtros solos y combinados contra el SQL (22 usadas, 13
+  usadas+USD, 28 disponibles, 1 Honda nueva+ARS = 0 con estado vacío),
+  basura (`banana`, `abc`, negativo, 3 decimales, rango invertido)
+  siempre ignorada sin romper la pantalla, coma decimal idéntica al punto
+  y tarjeta filtrada idéntica a la del RF-4. RF-13: contador singular y
+  plural, "Limpiar filtros", URL compartible re-poblada completa (precios
+  normalizados, `<details>` abiertos), centinela emitido con selección y
+  tanda llena y ausente en resultado corto o vacío. Scroll/API: tandas
+  de 20 + cursor `before` con 22 ids sin repetir ni perder, ids exactos
+  del SQL y `limit`/`offset` ignorados (RNF-7). RNF-8: `' OR 1=1--` e
+  inyecciones responden 200 sin volcar nada, valores atados por PDO.
+  RNF-9: los 4 índices en `sql/schema.sql`, EXPLAIN sobre
+  `idx_bikes_condition,idx_bikes_price` y tanda filtrada en 0.002 s
+  (tope 2 s). Cierre técnico: `php -l` en los 43 archivos PHP sin
+  errores y `composer test` en verde con **134 tests / 336 aserciones**.
+  Detalle del recorrido en `specs/02-search-filters/tasks.md` (3.1).
+  Quedan para el usuario el recorrido visual a 375/1280 px y el scroll
+  en navegador real (ya anotados en 1.4 y 2.2).
+
 ## 2026-10-21
 
 - **Spec 02, etapa 1: la vitrina ya busca y filtra** (tests primero). Nuevo
