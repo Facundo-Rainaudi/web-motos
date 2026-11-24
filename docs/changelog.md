@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-24
+
+- **Vitrina: 6 motos al inicio, botón "Cargar más motos" en PC y scroll
+  en celular**. La primera tanda pasó de 20 a 6 (`public/index.php`) y el
+  API entrega tandas de 6 (pide 7 filas y corta a 6; el lote sigue siendo
+  de código, ningún parámetro del usuario lo controla). `feed.js` decide
+  el modo con `matchMedia('(min-width: 768px)')`: en PC desoculta el
+  botón y pagina con click; en celular usa el IntersectionObserver del
+  centinela de siempre; al cruzar el breakpoint en un resize alterna entre
+  ambos; y sin más listado oculta botón y centinela. El botón nace con
+  `hidden` para no dejar un control muerto sin JavaScript (regla
+  `#feed-more[hidden]` en la sección 12 de `style.css`, porque `.button`
+  fija `display`). Tests: `FeedTest` ajustado al lote de 6 (primera
+  tanda, cursor y paginado filtrado recorrido entero en tandas) y
+  `VitrinaTest` con test nuevo del botón: **135 tests / 346 aserciones**
+  en verde, `php -l` y `node --check` limpios, verificación por curl con
+  la app corriendo (6 tarjetas, botón oculto, API de a 6 con cursor
+  correcto). Nota: las specs congeladas (RNF-3/RNF-7) mencionan tandas de
+  20; el cambio queda registrado acá por la decisión de congelamiento del
+  2026-11-19.
+
 ## 2026-11-19
 
 - **Spec 02 cerrada: búsqueda y filtros de la vitrina (etapa 3)**. Recorrido

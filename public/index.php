@@ -1,8 +1,8 @@
 <?php
 // public/index.php — vitrina pública (RF-4, H1; spec 02, RF-11 a RF-13):
-// primeras 20 motos ordenadas por creación (más reciente primero), con
+// primeras 6 motos ordenadas por creación (más reciente primero), con
 // búsqueda y filtros opcionales que llegan en la URL, y el resto entra con
-// scroll infinito desde js/feed.js contra api/bikes.php (RNF-3).
+// botón (PC) o scroll (celular) desde js/feed.js contra api/bikes.php.
 // Cualquiera, con o sin sesión, puede verla.
 
 declare(strict_types=1);
@@ -23,8 +23,9 @@ $hasSelection = array_filter($filters, static fn ($value) => $value !== null) !=
 $db = db_connect();
 
 // El listado: filtrado con la selección activa o, sin ella, el completo del
-// RF-4 (mismo orden y misma primera tanda de a lo sumo 20).
-$bikes = list_bikes_feed($db, $filters, 20, null);
+// RF-4 (mismo orden y primera tanda de a lo sumo 6 motos; las siguientes
+// entran con botón en PC o con scroll en celular, ver js/feed.js).
+$bikes = list_bikes_feed($db, $filters, 6, null);
 
 // Contador de resultados (RF-13): sólo se calcula con selección activa, así
 // la vitrina de siempre no paga la consulta de más.
@@ -35,11 +36,13 @@ $total = $hasSelection ? count_bikes_matching($db, $filters) : null;
 // consulta sin filtros sólo se hace cuando la selección no devolvió nada.
 $sitioVacio = $bikes === [] && (!$hasSelection || count_bikes_matching($db, []) === 0);
 
-// Centinela del scroll (RNF-3): se emite cuando la primera tanda vino llena
-// (20), que es la única señal de que puede haber más. Con selección activa
-// también desde la etapa 2 (RF-13): feed.js reenvía los parámetros de la URL
-// al pedir la tanda, así el scroll sólo carga motos de la misma selección.
-$puedeCargarMas = count($bikes) === 20;
+// Centinela y botón del paginado (RNF-3): se emiten cuando la primera tanda
+// vino llena (6), que es la única señal de que puede haber más. Con selección
+// activa también desde la etapa 2 de la spec 02 (RF-13): feed.js reenvía los
+// parámetros de la URL al pedir la tanda. En PC se pagina con el botón y en
+// celular con el scroll (matchMedia en feed.js); el botón nace oculto para no
+// dejar un control muerto cuando no hay JavaScript.
+$puedeCargarMas = count($bikes) === 6;
 
 $pageTitle = 'Bike Center';
 require __DIR__ . '/../views/header.php';
@@ -91,10 +94,14 @@ require __DIR__ . '/../views/header.php';
                 </div>
 
                 <?php if ($puedeCargarMas): ?>
-                    <!-- El centinela marca el final de la lista: cuando se ve en
-                         pantalla, feed.js pide la siguiente tanda al endpoint
-                         JSON. -->
+                    <!-- El centinela marca el final de la lista: en celular,
+                         cuando se ve en pantalla, feed.js pide la siguiente
+                         tanda al endpoint JSON. El botón es la paginación de
+                         PC (feed.js lo desoculta sólo en pantallas ≥ 768 px);
+                         con `hidden` de fábrica no queda un control muerto
+                         sin JavaScript. -->
                     <div id="feed-sentinel" aria-hidden="true"></div>
+                    <button type="button" id="feed-more" class="button" hidden>Cargar más motos</button>
                     <p id="feed-status" class="muted" role="status"></p>
                     <script src="/js/feed.js" defer></script>
                 <?php endif; ?>

@@ -6,7 +6,8 @@
 // presente, contador con singular/plural solo con selección activa, mensajes
 // propios de "sin resultados" (priorizando el del RF-4 si el sitio está
 // vacío), basura en la URL ignorada, valores re-poblados como texto literal
-// y centinela del scroll solo cuando queda listado por cargar.
+// y paginado (centinela del scroll y botón de PC) sólo cuando queda listado
+// por cargar.
 
 declare(strict_types=1);
 
@@ -180,7 +181,7 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
     it('no emite el centinela de scroll cuando no queda listado por cargar', function () {
         vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
 
-        // Menos de 20 motos: la página mostró todo, no hay "ver más".
+        // Menos de 6 motos: la página mostró todo, no hay "ver más".
         expect(call_vitrina([]))->not->toContain('id="feed-sentinel"');
     });
 
@@ -203,5 +204,27 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
         expect(call_vitrina(['q' => 'fz']))
             ->toContain('id="feed-sentinel"')
             ->toContain('data-has-more="1"');
+    });
+
+    it('emite el botón de cargar más, oculto de fábrica, sólo cuando queda listado', function () {
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+
+        // Con menos de una tanda llena no hay nada que cargar: ni centinela
+        // ni botón.
+        expect(call_vitrina([]))
+            ->not->toContain('id="feed-sentinel"')
+            ->not->toContain('id="feed-more"');
+
+        for ($i = 1; $i <= 6; $i++) {
+            vitrina_seed_bike(test_db(), $i, 'Moto ' . $i, 'Alpha');
+        }
+
+        // Con más listado llega el botón de PC con `hidden`: feed.js lo
+        // desoculta sólo en pantallas ≥ 768 px con JavaScript, así que sin
+        // JS no queda un control muerto en pantalla (decisión 2026-11-24).
+        expect(call_vitrina([]))
+            ->toContain('id="feed-sentinel"')
+            ->toContain('id="feed-more"')
+            ->toContain('hidden>Cargar más motos</button>');
     });
 });

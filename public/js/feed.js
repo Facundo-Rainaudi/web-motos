@@ -1,11 +1,14 @@
-// public/js/feed.js — scroll infinito de la vitrina (RNF-3, H10).
+// public/js/feed.js — paginado de la vitrina (RNF-3, H10).
 //
-// Observa un centinela al final de la lista: cuando aparece en pantalla pide
-// la siguiente tanda a /api/bikes.php con el id de la última moto (paginado
-// por clave, así nada se repite ni se pierde) y agrega las tarjetas al
-// listado. Los parámetros de la selección activa viajan en la propia URL de
-// la página (RNF-7): se reenvían en cada petición para que el scroll sólo
-// cargue motos que pasan los mismos filtros (RF-13, spec 02). Se usa
+// Carga la siguiente tanda a /api/bikes.php con el id de la última moto
+// (paginado por clave, así nada se repite ni se pierde) y agrega las
+// tarjetas al listado. El MODO de paginación depende del ancho de pantalla
+// (matchMedia, sin sniff del navegador): en PC (≥ 768 px) se pagina con el
+// botón "Cargar más motos" y en celular (< 768 px) con un centinela al
+// final de la lista que dispara el pedido cuando entra en pantalla
+// (IntersectionObserver). Los parámetros de la selección activa viajan en
+// la propia URL de la página (RNF-7): se reenvían en cada petición para que
+// sólo cargue motos que pasan los mismos filtros (RF-13, spec 02). Se usa
 // textContent y createElement, nunca innerHTML: un título o una marca con
 // etiquetas HTML se muestra como texto literal.
 (function () {
@@ -17,6 +20,7 @@
     }
 
     var sentinel = document.getElementById('feed-sentinel');
+    var moreBtn = document.getElementById('feed-more'); // botón de PC (hidden de fábrica)
     var status = document.getElementById('feed-status');
     var lastId = parseInt(list.getAttribute('data-last-id'), 10);
     var hasMore = list.getAttribute('data-has-more') === '1';
@@ -110,6 +114,7 @@
                 }
                 hasMore = data.has_more === true;
                 setMessage(hasMore ? '' : 'No hay más motos por ver.');
+                renderMode(); // oculta el botón si no queda listado
             })
             .catch(function () {
                 setMessage('No se pudieron cargar más motos. Probá recargar la página.');
@@ -119,9 +124,19 @@
             });
     }
 
-    if (sentinel && 'IntersectionObserver' in window) {
+    // --- Modo de paginación según el ancho (decisión de diseño 2026-11-24) ---
+    // PC (≥ 768 px): el botón manda. Celular (< 768 px): manda el scroll
+    // sobre el centinela. Al cruzar el breakpoint en un resize se alterna el
+    // modo; el botón también se oculta solo cuando se agotó el listado.
+    var wide = window.matchMedia('(min-width: 768px)');
+    var observer = null;
+
+    function startObserver() {
+        if (observer || !sentinel || !('IntersectionObserver' in window)) {
+            return;
+        }
         // Cada vez que el centinela entra en pantalla se pide otra tanda.
-        var observer = new IntersectionObserver(function (entries) {
+        observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
                     loadMore();
@@ -130,4 +145,40 @@
         });
         observer.observe(sentinel);
     }
+
+    function stopObserver() {
+        if (observer) {
+            observer.disconnect();
+            observer = null;
+        }
+    }
+
+    function renderMode() {
+        var desktop = wide.matches;
+        if (moreBtn) {
+            // El botón sólo se muestra en PC y si queda listado por cargar.
+            moreBtn.hidden = !desktop || !hasMore;
+        }
+        if (desktop) {
+            stopObserver(); // en PC no se pagina solo, sólo con el click
+        } else {
+            startObserver(); // en celular el scroll sigue cargando tandas
+        }
+    }
+
+    if (moreBtn) {
+        moreBtn.addEventListener('click', function () {
+            loadMore();
+        });
+    }
+
+    // Reacciona al resize que cruza el breakpoint (addEventListener es el
+    // estándar; addListener es el alias viejo de Safari).
+    if (wide.addEventListener) {
+        wide.addEventListener('change', renderMode);
+    } else if (wide.addListener) {
+        wide.addListener(renderMode);
+    }
+
+    renderMode();
 })();

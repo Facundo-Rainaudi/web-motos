@@ -1,9 +1,11 @@
 <?php
 // tests/Integration/FeedTest.php
-// RF-4 y RNF-3: el feed de la vitrina entrega motos de 20 en 20 por paginado
+// RF-4 y RNF-3: el feed de la vitrina entrega motos de 6 en 6 por paginado
 // de clave (id menor al último de la tanda), ordenado por creación con
 // desempate por id, sin repetir ni perder motos aunque se publiquen nuevas en
-// el medio; editar una moto no cambia su posición.
+// el medio; editar una moto no cambia su posición. (El lote pasó de 20 a 6
+// el 2026-11-24: primeras 6 en la página y tandas de 6 en el API, para el
+// botón de PC y el scroll de celular.)
 
 declare(strict_types=1);
 
@@ -143,7 +145,7 @@ describe('api/bikes.php (RNF-3)', function () {
 
         $first = call_feed_api(null);
 
-        expect(count($first['bikes']))->toBe(20)
+        expect(count($first['bikes']))->toBe(6)
             ->and($first['has_more'])->toBeTrue()
             ->and($first['bikes'][0])->toHaveKeys(['id', 'title', 'brand', 'price', 'currency', 'status', 'photo', 'url']);
     });
@@ -161,13 +163,17 @@ describe('api/bikes.php (RNF-3)', function () {
     });
 
     it('siguiendo el cursor devuelve el resto y apaga has_more', function () {
-        seed_feed_bikes(test_db(), feed_owner_id(), 27);
+        // 7 motos: la primera tanda viene llena (6) y la segunda trae la
+        // última con has_more apagado.
+        seed_feed_bikes(test_db(), feed_owner_id(), 7);
 
         $first = call_feed_api(null);
-        $lastId = (int) $first['bikes'][19]['id'];
+        $lastId = (int) $first['bikes'][5]['id'];
         $second = call_feed_api($lastId);
 
-        expect(count($second['bikes']))->toBe(7)
+        expect(count($first['bikes']))->toBe(6)
+            ->and($first['has_more'])->toBeTrue()
+            ->and(count($second['bikes']))->toBe(1)
             ->and($second['has_more'])->toBeFalse();
     });
 
@@ -232,13 +238,22 @@ describe('api/bikes.php con filtros (RF-13, RNF-7)', function () {
             [0, 1, 2]
         );
 
-        $second = call_feed_api((int) $first['bikes'][19]['id'], ['condition' => 'used']);
+        // Recorre todas las tandas con el cursor hasta apagar has_more
+        // (lote de 6: 25 usadas = 5 tandas; con has_more encendido la tanda
+        // viene siempre llena, así que el último de la tanda es el [5]).
+        $batches = 1;
+        $all = array_column($first['bikes'], 'id');
+        $current = $first;
+        while ($current['has_more'] && $batches < 10) {
+            $current = call_feed_api((int) $current['bikes'][5]['id'], ['condition' => 'used']);
+            $all = array_merge($all, array_column($current['bikes'], 'id'));
+            $batches++;
+        }
 
-        $all = array_merge(array_column($first['bikes'], 'id'), array_column($second['bikes'], 'id'));
-        expect(count($first['bikes']))->toBe(20)
+        expect(count($first['bikes']))->toBe(6)
             ->and($first['has_more'])->toBeTrue()
-            ->and(count($second['bikes']))->toBe(5)
-            ->and($second['has_more'])->toBeFalse()
+            ->and($batches)->toBe(5)
+            ->and(count($all))->toBe(25)
             ->and($all)->toBe(array_values(array_unique($all)))
             ->and(array_diff($usedIds, $all))->toBe([])
             ->and(array_intersect($all, $newIds))->toBe([]);

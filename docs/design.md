@@ -94,6 +94,15 @@ además, uno de los "tales" de diseño genérico que marca la skill
   encontradas" sin competir con el H1 ni con el precio petróleo.
 - **"Limpiar filtros" es enlace, no botón** (2026-10-21): no compite con
   "Aplicar filtros"; usa el mismo petróleo oscuro de los enlaces de acción.
+- **Paginado de la vitrina: botón en PC, scroll en celular** (2026-11-24):
+  la primera tanda bajó de 20 a 6 motos y las siguientes entran de a 6. El
+  modo lo decide `feed.js` con `matchMedia('(min-width: 768px)')`: en PC
+  pagina con el botón `#feed-more` ("Cargar más motos", reutiliza `.button`
+  y va centrado con margen `--space-5`, sección 12 de `style.css`) y en
+  celular con el centinela de siempre; al cruzar el breakpoint en un resize
+  alterna. El botón nace con `hidden` (la regla `#feed-more[hidden]`
+  blinda contra `.button`, que fija `display`), así sin JavaScript no queda
+  un control muerto en pantalla.
 
 ## Reglas para estilos nuevos
 - Nada de colores o espaciados sueltos: usar variables (agregar en `:root`
