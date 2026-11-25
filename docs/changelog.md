@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-25
+
+- **Primera fila del catálogo alineada con el pie de la caja de filtros**.
+  Script nuevo `public/js/feed-align.js` (cargado desde `public/index.php`
+  cuando hay listado): en PC (≥ 768 px) mide cuánto le falta a la primera
+  fila de tarjetas para llegar al borde inferior del panel y se lo suma al
+  alto de la foto de cada tarjeta de esa fila, así los dos bordes cierran
+  juntos; la foto se recorta con `object-fit: cover` sin deformarse. Sólo
+  crece, nunca achica, y no hace nada en celular (layout apilado). Se
+  recalcula al redimensionar y cuando el panel cambia de alto (abrir un
+  grupo de filtros, vía `ResizeObserver`), con un solo reflow por cuadro
+  (`requestAnimationFrame`). Sin JS la página queda como antes. Tests:
+  `VitrinaTest` verifica que el script sólo se emite con listado: **136
+  tests / 348 aserciones** en verde.
+
 ## 2026-11-24
 
 - **Vitrina: 6 motos al inicio, botón "Cargar más motos" en PC y scroll

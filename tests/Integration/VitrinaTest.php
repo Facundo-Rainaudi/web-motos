@@ -227,4 +227,15 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
             ->toContain('id="feed-more"')
             ->toContain('hidden>Cargar más motos</button>');
     });
+
+    it('emite el script de alineación sólo cuando hay listado', function () {
+        // Sin motos no hay grilla ni caja contra la que alinear.
+        expect(call_vitrina([]))->not->toContain('/js/feed-align.js');
+
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+
+        // Con listado, feed-align.js estira la primera fila hasta el pie del
+        // panel (sólo en PC; ver public/js/feed-align.js).
+        expect(call_vitrina([]))->toContain('/js/feed-align.js');
+    });
 });

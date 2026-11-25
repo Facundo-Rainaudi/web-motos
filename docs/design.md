@@ -103,6 +103,14 @@ además, uno de los "tales" de diseño genérico que marca la skill
   alterna. El botón nace con `hidden` (la regla `#feed-more[hidden]`
   blinda contra `.button`, que fija `display`), así sin JavaScript no queda
   un control muerto en pantalla.
+- **Primera fila del catálogo a la altura del pie del panel** (2026-11-25):
+  en PC los dos bordes inferiores no cerraban (el panel mide su contenido y
+  la fila mide la foto 4:3). `js/feed-align.js` estira la foto de cada
+  tarjeta de la primera fila lo justo para que la fila termine donde termina
+  el panel: la imagen crece recortada por `object-fit: cover`, sin deformarse
+  y sin tocar el texto de abajo. Sólo crece (nunca achica fotos) y el
+  breakpoint es el mismo de las columnas (768 px). Se recalcula al
+  redimensionar y al abrir o cerrar un grupo de filtros.
 
 ## Reglas para estilos nuevos
 - Nada de colores o espaciados sueltos: usar variables (agregar en `:root`

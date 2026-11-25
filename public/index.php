@@ -93,6 +93,12 @@ require __DIR__ . '/../views/header.php';
                     <?php endforeach; ?>
                 </div>
 
+                <!-- Alinea la primera fila del catálogo con el pie de la caja
+                     de filtros en PC (ver js/feed-align.js). Va fuera del
+                     bloque de paginado: aplica también cuando ya se ve todo
+                     el listado. Sin JS, las fotos quedan 4:3 como siempre. -->
+                <script src="/js/feed-align.js" defer></script>
+
                 <?php if ($puedeCargarMas): ?>
                     <!-- El centinela marca el final de la lista: en celular,
                          cuando se ve en pantalla, feed.js pide la siguiente
