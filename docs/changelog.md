@@ -2,6 +2,20 @@
 
 ## 2026-11-25
 
+- **CSS modular: `style.css` partido en base / layout / components / pages**.
+  El archivo único de 1.032 líneas pasó a 15 módulos: `base/` (tokens y base
+  global), `layout/` (header y marco de página), `components/` (card,
+  bike-card, badges, buttons, forms y flash) y `pages/` (home, auth,
+  bike-detail, bike-form y my-bikes). `public/css/style.css` queda como
+  manifiesto de `@import` en orden de cascada, para no tocar el único
+  `<link>` de `views/header.php`. Regla: una regla usada en más de una
+  página va en `base/`, `layout/` o `components/`, nunca en `pages/`. Fue un
+  movimiento puro: el verificador comparó selector por selector contra el
+  original y dio **143 reglas idénticas** (mismas declaraciones y `@media`);
+  **137 tests / 350 aserciones** en verde y los 16 archivos responden 200.
+  `docs/design.md` actualiza sus punteros y la tarea D de
+  `docs/maintenance.md` queda cerrada.
+
 - **Las 6 motos iniciales entran en el alto de la caja de filtros**.
   `public/js/feed-align.js` (cargado desde `public/index.php` cuando hay
   listado) pasa a achicar en vez de estirar: mide el alto disponible (del

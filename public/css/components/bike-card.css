@@ -1,0 +1,60 @@
+/* public/css/components/bike-card.css — tarjeta resumida de moto
+   (sección 4). La usan la vitrina (index.php) y "Mis publicaciones"
+   (my-bikes.php) a través de views/bike_card.php; js/feed.js arma las
+   mismas tarjetas para las tandas siguientes. */
+/* La foto manda y el precio (petróleo, extra-bold) es el protagonista del
+   dato. Sin hover de elevación: la card se queda quieta y sólo su enlace
+   reacciona. */
+.bike-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.bike-card h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-lg);
+}
+
+.bike-card h2 a {
+    color: var(--color-navy);
+    text-decoration: none;
+}
+
+.bike-card h2 a:hover {
+    color: var(--color-accent-strong);
+}
+
+/* Miniatura: llena el ancho, recorta sin deformar (cover), 4:3. */
+.bike-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-2);
+    background: var(--color-line); /* respiro mientras carga */
+}
+
+.bike-brand {
+    color: var(--color-ink-soft);
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+}
+
+/* El precio en petróleo y negrita: es lo que el comprador busca primero
+   y el único color de acento del sitio. El tamaño grande del detalle vive
+   en pages/bike-detail.css (.bike-price-big). */
+.bike-price {
+    margin: 0;
+    color: var(--color-accent);
+    font-weight: 800;
+}
+
+/* Estado vendido: además de la etiqueta, la foto se apaga un poco
+   (degradación natural si el navegador no entiende :has). */
+.bike-card:has(.badge-sold) .bike-photo {
+    filter: grayscale(0.55) opacity(0.85);
+}

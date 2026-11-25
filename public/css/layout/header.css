@@ -1,0 +1,83 @@
+/* public/css/layout/header.css — encabezado y navegación (sección 3).
+   Se repite en todas las páginas (views/header.php). En celular la
+   navegación se envuelve a una segunda fila; a partir de 640 px vuelve a la
+   fila junto a la marca. */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-navy);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* La marca lleva un punto petróleo: único guiño decorativo del sitio. */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+}
+
+.brand::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--color-accent);
+    transform: rotate(45deg);
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.site-nav a {
+    color: #d9e6f7;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.site-nav a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.site-nav form {
+    margin: 0;
+}
+
+/* El "Cerrar sesión" parece un enlace, no un botón de sistema. */
+.link-button {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #d9e6f7;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+    .site-header {
+        flex-wrap: nowrap;
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .site-nav {
+        flex-wrap: nowrap;
+    }
+}

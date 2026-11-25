@@ -1,0 +1,46 @@
+/* public/css/components/buttons.css — botones de acción (sección 5).
+   Base y variantes semánticas; los modificadores de página
+   (.button-block de los filtros, .slot-swap-button de editar) se cargan
+   después, en pages/. */
+/* Botón de acción: fondo navy de la marca (blanco sobre navy: contraste
+   AA sobradísimo). El petróleo no se usa en botones: su lugar es el precio. */
+.button {
+    display: inline-block;
+    margin-top: var(--space-3);
+    padding: 10px 18px;
+    background: var(--color-navy);
+    color: #ffffff;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+}
+
+.button:hover {
+    background: var(--color-navy-soft);
+}
+
+.button:active {
+    transform: translateY(1px);
+}
+
+/* Variantes semánticas: secundario (acero) y peligro (rojo). */
+.button-secondary {
+    background: #4d5e70;
+}
+
+.button-secondary:hover {
+    background: #3b4a59;
+}
+
+.button-danger {
+    background: var(--color-danger);
+}
+
+.button-danger:hover {
+    background: #760016;
+}

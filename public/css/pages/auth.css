@@ -1,0 +1,5 @@
+/* public/css/pages/auth.css — login (login.php) y registro (register.php).
+   Hoy no hay reglas propias: las dos pantallas se arman con la tarjeta
+   (components/card.css), los campos y mensajes (components/forms.css) y
+   los botones (components/buttons.css). Este archivo queda como el lugar
+   reservado para lo que sea exclusivo de estas páginas. */

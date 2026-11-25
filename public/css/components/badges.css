@@ -1,0 +1,24 @@
+/* public/css/components/badges.css — etiquetas de estado (sección 4).
+   Compartidas por la vitrina, "Mis publicaciones" y el detalle de la moto. */
+/* Píldora con fondo, texto y borde (AA en ambos). */
+.badge {
+    display: inline-block;
+    margin: var(--space-2) 0 0;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.badge-available {
+    background: var(--color-ok-bg);
+    color: var(--color-ok);
+    border-color: #bfe3cc;
+}
+
+.badge-sold {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+    border-color: #f3c6cf;
+}

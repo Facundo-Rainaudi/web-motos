@@ -1,0 +1,52 @@
+/* public/css/base/base.css — base global (sección 2): reset mínimo,
+   tipografía del documento, enlaces, foco visible y la utilidad .muted.
+   Mobile-first: estas reglas valen para celular (375 px). */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--color-ink);
+    background: var(--color-bg);
+}
+
+/* Títulos y textos largos sin espacios: se parten en vez de desbordar. */
+h1,
+h2 {
+    overflow-wrap: break-word;
+    color: var(--color-navy);
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin: 0 0 var(--space-3);
+}
+
+h2 {
+    font-size: var(--text-lg);
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+a {
+    color: var(--color-navy);
+}
+
+/* Foco visible en todo lo interactivo (accesibilidad con Teclado). El
+   recuadro de foto tiene su propio foco, en components/forms.css. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Texto secundario: utilidad usada en todas las páginas. */
+.muted {
+    color: var(--color-ink-soft);
+}

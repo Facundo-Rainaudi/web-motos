@@ -1,0 +1,11 @@
+/* public/css/components/card.css — superficie de tarjeta compartida
+   (sección 4): la usan login, register, detalle, publicar, editar, mis
+   publicaciones y el panel de filtros. */
+/* Superficie plana: blanco + hairline, sin sombras (disciplina de la
+   skill frontend-design: la sombra idéntica bajo cada card es un tell). */
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+}

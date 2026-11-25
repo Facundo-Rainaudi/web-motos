@@ -1,8 +1,10 @@
 # Mantenimiento — pendientes de refactor y diseño
 
-> **2026-11-19 — Decisión del usuario**: los 4 refactors de este listado
-> **no se ejecutan antes de la entrega**. Quedan registrados como mejoras
-> futuras; el proyecto se presenta tal cual está.
+> **2026-11-19 — Decisión del usuario**: los refactors A, B y C de este
+> listado **no se ejecutan antes de la entrega**. Quedan registrados como
+> mejoras futuras; el proyecto se presenta tal cual está. **D (partir el
+> CSS) se hizo el 2026-11-25** con un split más fino que el previsto
+> (ver el final de la sección D).
 
 Tareas de mantenimiento **sin historia de usuario**: no son features, por eso
 no viven en `specs/`. Se registraron el 2026-10-21 por pedido del usuario y
@@ -96,6 +98,13 @@ la suite verde sin tocar tests (VitrinaTest/FeedTest incluyen páginas) y
 `php -l` limpio.
 
 ## D. Partir `public/css/style.css` (1.006 líneas) en 5 archivos
+
+> **Hecho el 2026-11-25**, con un split más fino que el de esta tabla: 15
+> módulos en `base/`, `layout/`, `components/` y `pages/`, y `style.css`
+> como manifiesto de `@import` (no se tocó `views/header.php`, por pedido
+> del usuario). El orden de la cascada y la regla de "compartida →
+> components/layout, de una página → pages" quedaron documentados en
+> `style.css`. Lo de abajo queda como registro de la idea original.
 
 **Qué hacer — movimiento puro, sin cambiar una regla de estilo**
 

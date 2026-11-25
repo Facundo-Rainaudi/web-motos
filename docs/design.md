@@ -1,7 +1,9 @@
 # Design — Bike Center
 
-Sistema de diseño del sitio. Lo aplica `public/css/style.css`; cualquier
-cambio visual nuevo debe salir de estas variables y registrarse acá.
+Sistema de diseño del sitio. Lo aplica el CSS modular de `public/css/`
+(`style.css` es la entrada con los `@import`; las capas son `base/`,
+`layout/`, `components/` y `pages/`); cualquier cambio visual nuevo debe
+salir de estas variables y registrarse acá.
 Dirección elegida con el usuario: **"taller y ruta en frío"** (2026-10-19),
 tras rechazar el acento ámbar cálido (no combinaba con la paleta y es,
 además, uno de los "tales" de diseño genérico que marca la skill
@@ -17,7 +19,7 @@ además, uno de los "tales" de diseño genérico que marca la skill
    elevación de hover; la foto y el precio (petróleo, extra-bold) son lo
    único que grita. Mobile-first a 375 px.
 
-## Tokens (`:root` en style.css)
+## Tokens (`base/tokens.css`)
 - **Paleta**: `--color-ink` (texto), `--color-ink-soft` (secundario),
   `--color-navy` / `--color-navy-soft` (marca, botones, títulos),
   `--color-accent` (petróleo: precios, foco, hovers),
@@ -65,7 +67,7 @@ además, uno de los "tales" de diseño genérico que marca la skill
   pista petróleo con perilla blanca encendida. Al fondo, "Aplicar filtros"
   como botón ancho completo (nuevo modificador `.button-block`) y "Limpiar
   filtros" como enlace centrado debajo. La grilla interna de 4 columnas se
-  retiró: la disposición la maneja el layout de la vitrina (sección 11).
+  retiró: la disposición la maneja el layout de la vitrina (`pages/home.css`).
 - **Layout de vitrina: filtros a la izquierda, catálogo a la derecha**
   (opción elegida por el usuario el 2026-10-21, tras probar la barra
   full-width arriba): en ≥ 768 px el panel vive en una columna izquierda de
@@ -76,7 +78,7 @@ además, uno de los "tales" de diseño genérico que marca la skill
   sus 760 px. El catálogo crece por breakpoints como en los paneles de
   mercado de referencia: **2 tarjetas por fila desde 1024 px, 3 desde
   1280 px y 4 desde 1560 px** (recién ahí hay ancho para que cada tarjeta
-  mida bien). Ver sección 11.
+  mida bien). Ver `pages/home.css`.
 - **Fuera de alcance de la imagen de referencia**: el selector de orden
   ("Newest First") y el alternador grilla/lista de la captura no se
   implementan — la spec 02 fija un único orden (más nuevo) y el alternador
@@ -98,7 +100,7 @@ además, uno de los "tales" de diseño genérico que marca la skill
   la primera tanda bajó de 20 a 6 motos y las siguientes entran de a 6. El
   modo lo decide `feed.js` con `matchMedia('(min-width: 768px)')`: en PC
   pagina con el botón `#feed-more` ("Cargar más motos", reutiliza `.button`
-  y va centrado con margen `--space-5`, sección 12 de `style.css`) y en
+  y va centrado con margen `--space-5`, en `pages/home.css`) y en
   celular con el centinela de siempre; al cruzar el breakpoint en un resize
   alterna. El botón nace con `hidden` (la regla `#feed-more[hidden]`
   blinda contra `.button`, que fija `display`), así sin JavaScript no queda

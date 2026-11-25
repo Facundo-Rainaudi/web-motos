@@ -1,0 +1,40 @@
+/* public/css/base/tokens.css — tokens del sistema de diseño (sección 1).
+   Única fuente de verdad: paleta, espaciado, tipografía y formas. Los demás
+   archivos no usan valores sueltos: todo sale de estas variables.
+   Ver docs/design.md. */
+:root {
+    /* Paleta */
+    --color-ink: #16202b;          /* texto principal */
+    --color-ink-soft: #5b6a7a;     /* texto secundario (aprobado AA en blanco) */
+    --color-navy: #10243e;         /* marca: header, botones, títulos */
+    --color-navy-soft: #1a3554;    /* hover sobre la marca */
+    --color-accent: #0f6b70;       /* petróleo: precios, foco, hovers */
+    --color-accent-strong: #0a5257;/* petróleo oscuro: enlaces de acción */
+    --color-bg: #f2f4f7;           /* fondo de página */
+    --color-surface: #ffffff;      /* tarjetas y formularios */
+    --color-line: #dde3ea;         /* bordes suaves */
+    --color-ok: #12632f;
+    --color-ok-bg: #e4f4ea;
+    --color-danger: #98001c;
+    --color-danger-bg: #fbe5e9;
+    --focus-ring: rgba(15, 107, 112, 0.35); /* aro de foco accesible */
+
+    /* Escala de espaciado: 4 / 8 / 16 / 24 / 32 */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+
+    /* Tipografía: una sola familia, jugando con pesos 400/700/800 */
+    --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --text-sm: 0.85rem;
+    --text-base: 1rem;
+    --text-lg: 1.15rem;
+    --text-price: 1.7rem;
+
+    /* Formas */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+}

@@ -1,0 +1,95 @@
+/* public/css/pages/bike-detail.css — detalle de una moto (bike.php):
+   precio grande y carrusel de fotos con sus datos (sección 6). */
+/* Modificador del precio sólo para el detalle (el color y el peso salen de
+   .bike-price, en components/bike-card.css). */
+.bike-price-big {
+    font-size: var(--text-price);
+    margin: var(--space-1) 0 var(--space-2);
+    line-height: 1.2;
+}
+
+/* Carrusel: una foto a la vez con ◀ ▶. Sin la clase .js todo queda
+   visible apilado y los botones ocultos: nada se pierde sin JavaScript. */
+.gallery {
+    position: relative;
+    margin: var(--space-3) 0;
+}
+
+.gallery-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    background: var(--color-line);
+}
+
+.gallery.js .gallery-photo {
+    display: none;
+}
+
+.gallery.js .gallery-photo.is-active {
+    display: block;
+}
+
+.gallery-nav {
+    display: none;
+}
+
+.gallery.js .gallery-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(16, 36, 62, 0.7);
+    color: #ffffff;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.gallery.js .gallery-nav:hover {
+    background: var(--color-navy);
+}
+
+.gallery-prev {
+    left: var(--space-2);
+}
+
+.gallery-next {
+    right: var(--space-2);
+}
+
+.gallery-status {
+    display: none;
+    margin: var(--space-2) 0 0;
+    text-align: center;
+}
+
+.gallery.js .gallery-status {
+    display: block;
+}
+
+.bike-description {
+    white-space: pre-wrap; /* respeta los saltos de línea del usuario */
+    overflow-wrap: anywhere; /* una URL pegada no desborda la pantalla */
+}
+
+.bike-meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-3) 0;
+}
+
+.bike-meta dt {
+    font-weight: 700;
+}
+
+.bike-meta dd {
+    margin: 0;
+}
