@@ -48,6 +48,16 @@ $pageTitle = 'Bike Center';
 require __DIR__ . '/../views/header.php';
 ?>
 <section>
+    <!-- Contador de resultados (RF-13): va como subtítulo de página, arriba
+         del layout, para que no empuje el catálogo: así los filtros y la
+         primera fila de tarjetas arrancan a la misma altura (borde superior
+         alineado) aunque haya una selección activa. -->
+    <?php if ($hasSelection && !$sitioVacio && $total > 0): ?>
+        <p class="feed-count">
+            <?= (int) $total ?> moto<?= (int) $total === 1 ? '' : 's' ?> encontrada<?= (int) $total === 1 ? '' : 's' ?>
+        </p>
+    <?php endif; ?>
+
     <!-- Layout de la vitrina (decisión visual del usuario): filtros en la
          columna izquierda y motos a la derecha; en celular (<768 px) se
          apila y la barra queda arriba, como siempre. -->
@@ -76,13 +86,6 @@ require __DIR__ . '/../views/header.php';
                     <a href="/">Limpiar filtros</a>.
                 </p>
             <?php else: ?>
-                <?php if ($hasSelection): ?>
-                    <!-- Contador con singular y plural correctos (RF-13). -->
-                    <p class="feed-count">
-                        <?= (int) $total ?> moto<?= (int) $total === 1 ? '' : 's' ?> encontrada<?= (int) $total === 1 ? '' : 's' ?>
-                    </p>
-                <?php endif; ?>
-
                 <!-- El listado es una grilla de catálogo: una tarjeta por fila
                      en celular, dos a partir de 1024 px (ver style.css). -->
                 <div id="bike-list"
@@ -93,10 +96,11 @@ require __DIR__ . '/../views/header.php';
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Alinea la primera fila del catálogo con el pie de la caja
-                     de filtros en PC (ver js/feed-align.js). Va fuera del
-                     bloque de paginado: aplica también cuando ya se ve todo
-                     el listado. Sin JS, las fotos quedan 4:3 como siempre. -->
+                <!-- Ajusta las fotos para que las 6 motos de la primera
+                     tanda entren en el alto de la caja de filtros en PC (ver
+                     js/feed-align.js). Va fuera del bloque de paginado:
+                     aplica también cuando ya se ve todo el listado. Sin JS,
+                     las fotos quedan 4:3 como siempre. -->
                 <script src="/js/feed-align.js" defer></script>
 
                 <?php if ($puedeCargarMas): ?>

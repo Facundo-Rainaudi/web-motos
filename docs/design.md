@@ -104,13 +104,15 @@ además, uno de los "tales" de diseño genérico que marca la skill
   blinda contra `.button`, que fija `display`), así sin JavaScript no queda
   un control muerto en pantalla.
 - **Primera fila del catálogo a la altura del pie del panel** (2026-11-25):
-  en PC los dos bordes inferiores no cerraban (el panel mide su contenido y
-  la fila mide la foto 4:3). `js/feed-align.js` estira la foto de cada
-  tarjeta de la primera fila lo justo para que la fila termine donde termina
-  el panel: la imagen crece recortada por `object-fit: cover`, sin deformarse
-  y sin tocar el texto de abajo. Sólo crece (nunca achica fotos) y el
-  breakpoint es el mismo de las columnas (768 px). Se recalcula al
-  redimensionar y al abrir o cerrar un grupo de filtros.
+  en PC las dos filas de la primera tanda (6 motos) eran más altas que la
+  caja de filtros y obligaban a scrollear. `js/feed-align.js` reparte el
+  alto del panel entre las filas y achica la foto de cada tarjeta (recortada
+  con `object-fit: cover`, sin deformarse); el nombre, la marca, el precio y
+  la etiqueta se ven completos. Sólo achica (nunca agranda por encima del
+  4:3 natural), todas las tarjetas quedan del mismo alto y no toca nada en
+  celular ni cuando la foto quedaría demasiado baja (2 columnas). Además,
+  el contador de resultados pasó a ser subtítulo arriba del layout, para no
+  empujar el catálogo y mantener los bordes superiores alineados.
 
 ## Reglas para estilos nuevos
 - Nada de colores o espaciados sueltos: usar variables (agregar en `:root`

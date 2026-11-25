@@ -986,6 +986,16 @@ textarea:focus {
     #bike-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-4);
+        /* Filas un poco más juntas: junto con la foto más baja que calcula
+           js/feed-align.js, las dos filas de la primera tanda entran en el
+           alto del panel de filtros sin scrollear. */
+        row-gap: var(--space-3);
+    }
+
+    /* Relleno algo más justo en la vitrina de escritorio: devuelve unos
+       píxeles a la foto sin tocar los textos de la tarjeta. */
+    #bike-list .bike-card {
+        padding: 12px;
     }
 }
 

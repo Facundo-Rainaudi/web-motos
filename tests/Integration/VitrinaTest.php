@@ -118,6 +118,18 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
         expect(call_vitrina(['q' => 'fz']))->toContain('1 moto encontrada');
     });
 
+    it('pone el contador arriba del layout, como subtítulo de página', function () {
+        vitrina_seed_bike(test_db(), 0, 'Yamaha FZ 25', 'Yamaha');
+
+        $html = call_vitrina(['q' => 'fz']);
+
+        // El contador vive antes del layout y del catálogo: así no empuja las
+        // tarjetas hacia abajo y los bordes superiores de filtros y catálogo
+        // quedan alineados (decisión 2026-11-25).
+        expect(strpos($html, 'feed-count'))->toBeLessThan(strpos($html, 'vitrina-layout'))
+            ->and(strpos($html, 'feed-count'))->toBeLessThan(strpos($html, 'bike-card'));
+    });
+
     it('sin resultados muestra el mensaje propio con opción de limpiar', function () {
         vitrina_seed_bike(test_db(), 0, 'Yamaha FZ 25', 'Yamaha');
 

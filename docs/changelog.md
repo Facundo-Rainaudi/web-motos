@@ -2,18 +2,23 @@
 
 ## 2026-11-25
 
-- **Primera fila del catálogo alineada con el pie de la caja de filtros**.
-  Script nuevo `public/js/feed-align.js` (cargado desde `public/index.php`
-  cuando hay listado): en PC (≥ 768 px) mide cuánto le falta a la primera
-  fila de tarjetas para llegar al borde inferior del panel y se lo suma al
-  alto de la foto de cada tarjeta de esa fila, así los dos bordes cierran
-  juntos; la foto se recorta con `object-fit: cover` sin deformarse. Sólo
-  crece, nunca achica, y no hace nada en celular (layout apilado). Se
-  recalcula al redimensionar y cuando el panel cambia de alto (abrir un
-  grupo de filtros, vía `ResizeObserver`), con un solo reflow por cuadro
-  (`requestAnimationFrame`). Sin JS la página queda como antes. Tests:
-  `VitrinaTest` verifica que el script sólo se emite con listado: **136
-  tests / 348 aserciones** en verde.
+- **Las 6 motos iniciales entran en el alto de la caja de filtros**.
+  `public/js/feed-align.js` (cargado desde `public/index.php` cuando hay
+  listado) pasa a achicar en vez de estirar: mide el alto disponible (del
+  tope del listado al pie de la caja blanca de filtros), lo reparte entre
+  las filas que ocupan las 6 motos de la primera tanda y baja el alto de la
+  foto de cada tarjeta. La foto se recorta con `object-fit: cover` y el
+  nombre, la marca, el precio y la etiqueta quedan completos (el script sólo
+  toca la imagen). Sólo achica (nunca agranda por encima del 4:3 natural),
+  todas las tarjetas quedan del mismo alto y no hace nada en celular ni
+  cuando la foto quedaría por debajo del piso de 140 px (caso de 2 columnas:
+  se mantiene el tamaño natural con scroll). En `style.css` (≥ 1024 px) las
+  filas quedan con `row-gap` de `--space-3` y las tarjetas de la vitrina con
+  12 px de relleno. También se movió el contador de resultados arriba del
+  layout (`index.php`), como subtítulo de página, para que no empuje el
+  catálogo: los bordes superiores de filtros y tarjetas quedan alineados.
+  Tests: `VitrinaTest` verifica el script y el orden del contador: **137
+  tests / 350 aserciones** en verde.
 
 ## 2026-11-24
 
