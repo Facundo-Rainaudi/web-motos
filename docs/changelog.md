@@ -1,5 +1,135 @@
 # Changelog
 
+## 2026-11-30
+
+- **Nuevo logo de Bike Center**. Se reemplazó el logo inline (cuadrado teal
+  + moto) por la imagen `public/logo/logo-bike-center-blanco.svg` en el
+  header (36 px escritorio, 32 px celular, y sólo el símbolo
+  `simbolo-blanco.svg` por debajo de 420 px). Se agregaron el favicon
+  (`favicon.svg` + `favicon-32.png`), `apple-touch-icon` y
+  `theme-color #16233f` en el `<head>` común. Se eliminó el CSS viejo
+  (`.brand-mark`, `.brand-name`). Login y registro no muestran logo propio
+  (ya incluyen el header). `docs/design.md` documenta archivos, usos, colores
+  de marca y tipografía.
+
+- **Detalle y "Mis publicaciones" más compactos**. Fuera de la vitrina las
+  fichas ya no ocupan todo el ancho: la página de detalle achicó su tarjeta a
+  `max-width: 640px` (`.bike-detail`), limitó la foto a `max-height: 300px`
+  (`object-fit: cover`) y ajustó los espacios para que entre en pantalla sin
+  scrollear; y "Mis publicaciones" pasó de una columna a una grilla de 2
+  columnas desde 700 px (1 en celular), envolviendo cada tarjeta con sus
+  acciones en `.my-bike-item`, con los 3 botones en una fila (compactos,
+  13 px). La vitrina no cambia.
+
+## 2026-11-26
+
+- **Rediseño de la vitrina (listado de motos)**. `public/index.php`,
+  `views/filter_bar.php`, `views/bike_card.php`, `views/header.php` y el CSS
+  modular se rehicieron siguiendo el pedido del usuario:
+  - **Layout**: título "Motos" (30 px) + contador "N motos encontradas"
+    (15 px, `--color-muted`) siempre visibles en `.feed-head`, arriba del
+    layout. Panel de filtros de 260 px a la izquierda y grilla de **3
+    columnas × 2 filas** (`repeat(3, minmax(0,1fr))` / `repeat(2,
+    minmax(0,1fr))`) a la derecha, con `align-items: stretch` y `gap: 20px`.
+    La altura la define el panel: `.vitrina-results` es flex column y la
+    grilla se estira con `flex: 1`, así los bordes superior e inferior de
+    las 2 filas coinciden con los del panel. A 1440 px el precio más largo
+    ("ARS 12.000.000") entra en una línea.
+  - **Tarjetas**: blanco, borde `#e1e5ee`, radio 16 y sombra muy suave (más
+    marcada + `translateY(-2px)` en hover). La foto se lleva el alto sobrante
+    (`flex: 1 1 0; min-height: 150px`) con la imagen absoluta en
+    `object-fit: cover; object-position: center 60%`; sin foto, placeholder
+    con ícono de moto y "Sin foto". Estado superpuesto (pastilla con punto).
+    Marca y modelo se normalizan (`format_brand` / `format_model` en
+    `src/format.php`): Title Case y sin el prefijo de marca; la línea de
+    datos muestra la **condición** ("Nueva"/"Usada") porque la base no
+    guarda año/km/cc.
+  - **Panel de filtros**: plano y siempre visible (sin `<details>`), labels
+    de 14 px, inputs/selects de 46 px con chevron de 18 px, precio con dos
+    inputs (Mín./Máx.), "Solo disponibles" como `role="switch"` de 48×28 px
+    sobre un checkbox real, "Aplicar filtros" navy de 48 px y "Limpiar
+    filtros" centrado. Sin `position: sticky`.
+  - **Header**: contenido centrado a 1600 px (`.site-header-inner`), 72 px
+    de alto con borde inferior sutil; logo de cuadrado teal 36×36 con ícono
+    de moto y "Bike Center" en 20 px bold; para invitados, "Iniciar sesión"
+    como botón de contorno (píldora) y "Crear cuenta" relleno teal `#2b808b`,
+    con 10 px entre ambos. Con sesión iniciada: "Publicar" es el CTA teal,
+    "Mis publicaciones" y "Mi cuenta" son enlaces secundarios (`.nav-link`)
+    y "Cerrar sesión" un botón de contorno.
+  - **Foco**: aro `:focus-visible` de 2 px `#2b808b` en botones, inputs,
+    selects y enlaces.
+  - **Responsive**: 3 columnas desde 1100 px (alineadas con el panel),
+    2 columnas con filas automáticas entre 700 y 1099 px, 1 columna debajo
+    de 700 px; en esos dos rangos las fotos vuelven a `aspect-ratio: 4/3` y
+    no se fuerza ninguna altura.
+  - **JS**: `feed.js` arma la misma tarjeta (con condición) y cambia su
+    breakpoint a 700 px; `js/card-photo.js` (nuevo) detecta recortes de
+    fondo blanco y aplica `contain` + `multiply`; `js/filters.js` (nuevo)
+    sincroniza `aria-checked` del switch. Se **elimina** `js/feed-align.js`
+    (la altura ahora es CSS puro). `api/bikes.php` agrega `condition` al
+    JSON.
+  - Tests actualizados (Vitrina, Feed, Format): **139 tests / 366
+    aserciones** en verde; `docs/design.md` registra las decisiones.
+
+- **Panel de filtros sticky y desplegable en celular** (2026-11-26). Dos
+  mejoras de la vitrina:
+  - **Sticky en escritorio (≥ 700 px)**: el `<aside>` pasó a vivir dentro de
+    `.vitrina-sidebar` (columna que se estira con `align-items: stretch`) y
+    `.filters-panel` (rellena la columna), y usa `position: sticky;
+    top: calc(var(--header-h) + 20px)`, con `max-height: calc(100vh -
+    var(--header-h) - 40px)` + `overflow-y: auto` para pantallas bajas. Con
+    30 motos el panel queda quieto mientras el catálogo scrollea; con 6, la
+    alineación arriba/abajo no cambia. `--header-h` vale 0 (header no
+    sticky).
+  - **Filtros desplegables en celular (< 700 px)**: botón "Filtros" de ancho
+    completo con chevron y contador de filtros activos; el panel se pliega
+    con una transición de altura (`grid-template-rows: 0fr → 1fr`). Mejora
+    progresiva: `views/header.php` marca el `<html>` con `.js` y el panel se
+    esconde sólo bajo `html.js`, así sin JS queda abierto. `js/filters.js`
+    alterna `aria-expanded`, aplica `inert` al panel cerrado y cierra +
+    scrollea suave al aplicar/limpiar filtros.
+  - Tests nuevos del botón y la clase `.js`: **141 tests / 375 aserciones**
+    en verde.
+
+- **Tarjeta de moto entera clicable (stretched link)** (2026-11-26). El único
+  `<a class="card-link">` de la tarjeta (el título) se expande con
+  `::after { inset: 0; z-index: 1 }` sobre `.bike-card` (`position:
+  relative; cursor: pointer`), así tocar cualquier punto (foto, cartel de
+  estado, marca, modelo, datos, precio o huecos) abre el detalle. Es un link
+  real (clic del medio, Ctrl/Cmd+clic y menú contextual), sin `<a>`/`<button>`
+  anidados ni JS de navegación. Foco con teclado: `.bike-card:focus-within`
+  dibuja el aro teal de 2 px alrededor de toda la tarjeta (una sola parada
+  por tarjeta) y se apaga el outline propio del link; en hover el modelo se
+  subraya. La marca se agrega como `.sr-only` dentro del link para anunciar
+  "Marca Modelo". Mismo comportamiento en `views/bike_card.php` y
+  `public/js/feed.js`; las vendidas también son clicables.
+
+- **Contacto por WhatsApp + detalle público** (2026-11-26). El vendedor ahora
+  se contacta por WhatsApp:
+  - **Registro/perfil**: el campo de teléfono pasó a ser "WhatsApp", validado
+    con `validate_whatsapp()` y guardado en `users.phone` en formato `549…`
+    (13 dígitos). `normalize_whatsapp()` acepta `+54 9 3576 41-4414`,
+    `03576 15414414`, `3576414414` y `11 15 2345 6789` → `549…`; lo ambiguo
+    se rechaza. Nueva página `public/profile.php` ("Mi cuenta") para editar el
+    número y aviso en publicar/editar si falta.
+  - **Botón en el detalle**: `views/whatsapp_contact.php` renderiza
+    "Hablar con el vendedor" (verde `#25d366`, 52 px) junto al precio y, en
+    celular, en una barra fija inferior con el precio. Casos: vendida →
+    deshabilitado; dueño → "Editar publicación"; sin número → texto. El
+    detalle (`bike.php`) dejó de exigir login.
+  - **Ruta sin exponer el número**: el `<a>` apunta a `/moto/{id}/contactar`,
+    que `public/contactar.php` resuelve con 302 a `wa.me/{n}?text={mensaje}`
+    (marca, modelo, precio y URL absoluta). `Cache-Control: no-store`, rate
+    limit 20/min por IP, 404/410/429 según el caso y log en
+    `whatsapp_contacts`. `REQUIRE_LOGIN_TO_CONTACT = false` (constante).
+  - **Infra**: `router.php` (dev), `public/.htaccess` (Apache),
+    `docs/deploy.md` (Nginx), `public/robots.txt` (Disallow
+    `/moto/*/contactar`), `src/url.php` (`app_base_url()` lee `app_url` de
+    `config.php`, nunca el `Host`), `src/rate_limit.php` y `bin/migrate.php`
+    (backup reversible de `users.phone` en `users_phone_backup`).
+  - Tests: `validate_whatsapp`/`normalize_whatsapp`, registro y
+    `ContactTest` (find/log/mensaje). **144 tests / 398 aserciones**.
+
 ## 2026-11-25
 
 - **CSS modular: `style.css` partido en base / layout / components / pages**.

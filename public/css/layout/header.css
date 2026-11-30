@@ -1,83 +1,155 @@
 /* public/css/layout/header.css — encabezado y navegación (sección 3).
-   Se repite en todas las páginas (views/header.php). En celular la
-   navegación se envuelve a una segunda fila; a partir de 640 px vuelve a la
-   fila junto a la marca. */
+   Se repite en todas las páginas (views/header.php). La barra azul oscuro
+   (#16233f) ocupa todo el ancho de la ventana con un alto de 72 px y un
+   borde inferior sutil; su contenido se centra a 1600 px con 20 px de
+   padding lateral, igual que el main de la vitrina (rediseño 2026-11-26).
+   En celular la navegación se envuelve a una segunda fila; a partir de
+   640 px vuelve a la fila junto a la marca (y el header queda en 72 px). */
 .site-header {
+    display: flex;
+    align-items: center;
+    min-height: 72px;
+    background: var(--color-header);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.site-header-inner {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-2) var(--space-3);
-    padding: var(--space-3);
-    background: var(--color-navy);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 var(--page-pad);
 }
 
-/* La marca lleva un punto petróleo: único guiño decorativo del sitio. */
+/* Logo: imagen completa (SVG). El alto manda y el ancho es proporcional;
+   los atributos width/height del <img> evitan que la página salte al cargar.
+   El <picture> cambia a simbolo-blanco.svg por debajo de 420 px. */
 .brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
     color: #ffffff;
-    font-weight: 800;
-    letter-spacing: 0.02em;
     text-decoration: none;
 }
 
-.brand::before {
-    content: "";
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    background: var(--color-accent);
-    transform: rotate(45deg);
+.brand img {
+    display: block;
+    height: 32px; /* celular */
+    width: auto;
+}
+
+/* Foco del logo sobre el azul del header: teal claro que contrasta con el
+   fondo #16233f (el global usa --color-teal, más oscuro). */
+.brand:focus-visible {
+    outline: 2px solid var(--color-teal-focus);
+    outline-offset: 2px;
 }
 
 .site-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
-}
-
-.site-nav a {
-    color: #d9e6f7;
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.site-nav a:hover {
-    color: #ffffff;
-    text-decoration: underline;
+    gap: 10px;
 }
 
 .site-nav form {
     margin: 0;
 }
 
-/* El "Cerrar sesión" parece un enlace, no un botón de sistema. */
+/* Base de los enlaces del header: texto blanco y 15 px, sin subrayado.
+   Después cada variante (nav-link, nav-login, nav-cta) le suma su forma. */
+.site-nav a {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.site-nav a:hover {
+    color: #ffffff;
+}
+
+/* Enlaces secundarios (usuario logueado): texto limpio con un hover sutil
+   que los distingue sin competir con el CTA teal. */
+.site-nav a.nav-link {
+    padding: 8px 14px;
+    border-radius: 999px;
+}
+
+.site-nav a.nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* "Iniciar sesión": botón de contorno (píldora) con borde blanco tenue. */
+.site-nav a.nav-login {
+    padding: 11px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+}
+
+.site-nav a.nav-login:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* "Crear cuenta": botón relleno teal (píldora), acción principal para
+   invitados. El teal con blanco pasa AA (4.6:1). */
+.site-nav a.nav-cta {
+    padding: 12px 20px;
+    background: var(--color-teal);
+    border-radius: 999px;
+}
+
+.site-nav a.nav-cta:hover {
+    background: var(--color-teal-hover);
+}
+
+/* "Cerrar sesión": botón de contorno (píldora), hermano de "Iniciar
+   sesión", para mantener la misma jerarquía visual de salida. */
 .link-button {
     background: none;
-    border: 0;
-    padding: 0;
-    color: #d9e6f7;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 11px 18px;
+    border-radius: 999px;
+    color: #ffffff;
     font: inherit;
+    font-size: 15px;
     font-weight: 600;
+    line-height: 1;
     cursor: pointer;
+    transition: background 0.15s ease;
 }
 
 .link-button:hover {
+    background: rgba(255, 255, 255, 0.1);
     color: #ffffff;
-    text-decoration: underline;
+}
+
+/* Por debajo de 420 px el logo completo no cabe junto a los botones: el
+   <picture> cambia al símbolo (pin) y acá se le da el alto de 36 px. */
+@media (max-width: 419px) {
+    .brand img {
+        height: 36px;
+    }
 }
 
 @media (min-width: 640px) {
     .site-header {
+        height: 72px;
+    }
+
+    .site-header-inner {
         flex-wrap: nowrap;
-        padding: var(--space-3) var(--space-4);
     }
 
     .site-nav {
         flex-wrap: nowrap;
+    }
+
+    .brand img {
+        height: 36px; /* escritorio */
     }
 }

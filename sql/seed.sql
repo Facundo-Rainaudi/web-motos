@@ -18,10 +18,10 @@
 SET NAMES utf8mb4;
 
 INSERT INTO users (id, full_name, email, password_hash, phone) VALUES
-    (1, 'Ana Torres', 'ana@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '+54 1155112233'),
-    (2, 'Bruno Giménez', 'bruno@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '+54 1166223344'),
-    (3, 'Carla Ríos', 'carla@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '+54 1177334455'),
-    (4, 'Diego Santos', 'diego@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '+54 1188445566');
+    (1, 'Ana Torres', 'ana@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '5491155112233'),
+    (2, 'Bruno Giménez', 'bruno@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '5491166223344'),
+    (3, 'Carla Ríos', 'carla@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '5491177334455'),
+    (4, 'Diego Santos', 'diego@bike.test', '$2y$12$dQ6ZcI1Zyq9Tc/DujLR2G.D4mviNHjxCLVKM2uh4dCtwYFtHOfS8G', '5491188445566');
 
 INSERT INTO bikes (id, user_id, title, brand, `condition`, price, currency, description, status, created_at) VALUES
     (1, 1, 'Yamaha FZ 2.0', 'Yamaha', 'used', 2400.00, 'USD', 'Moto urbana, poco kilómetro, lista para rodar.', 'available', '2026-09-20 10:00:00'),

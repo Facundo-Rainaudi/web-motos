@@ -5,18 +5,22 @@
 -- bike_center_test (tests), según corresponda.
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS whatsapp_contacts;
 DROP TABLE IF EXISTS photos;
 DROP TABLE IF EXISTS bikes;
 DROP TABLE IF EXISTS users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Cuentas de los vendedores/compradores (RF-1).
+-- phone guarda el WhatsApp del vendedor en formato internacional "549…"
+-- (13 dígitos) desde el rediseño 2026-11-26; los usuarios con número no
+-- normalizado se tratan como "sin contacto cargado".
 CREATE TABLE users (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     full_name     VARCHAR(120) NOT NULL,
     email         VARCHAR(190) NOT NULL, -- guardado en minúsculas, único
     password_hash VARCHAR(255) NOT NULL, -- hash de PHP, nunca la contraseña real
-    phone         VARCHAR(20)  NOT NULL, -- formato +54 11 seguido de los 10 dígitos (RF-1)
+    phone         VARCHAR(20)  NOT NULL, -- WhatsApp: "549" + área + número, sin 0 ni 15
     created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_email (email)
@@ -44,6 +48,22 @@ CREATE TABLE bikes (
     KEY idx_bikes_price (currency, price),
     KEY idx_bikes_status (status),
     CONSTRAINT fk_bikes_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Intentos de contacto por WhatsApp (métricas, rediseño 2026-11-26).
+-- Un registro por click en "Hablar con el vendedor": fecha, moto y vendedor.
+-- No guarda el número ni datos del comprador.
+CREATE TABLE whatsapp_contacts (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    bike_id      INT UNSIGNED NOT NULL,
+    seller_id    INT UNSIGNED NOT NULL,
+    contacted_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_wc_bike (bike_id),
+    KEY idx_wc_seller (seller_id),
+    KEY idx_wc_contacted (contacted_at),
+    CONSTRAINT fk_wc_bike   FOREIGN KEY (bike_id)   REFERENCES bikes (id) ON DELETE CASCADE,
+    CONSTRAINT fk_wc_seller FOREIGN KEY (seller_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Fotos de cada moto (RF-3, RNF-5). El archivo vive en disco y acá solo queda

@@ -1,0 +1,8 @@
+# public/.htaccess — reescritura para Apache (producción).
+# Convierte la URL limpia /moto/{id}/contactar en el controlador real.
+# Requiere que mod_rewrite esté habilitado.
+
+RewriteEngine On
+
+# /moto/{id}/contactar  →  /contactar.php?id={id}
+RewriteRule ^moto/([0-9]+)/contactar/?$ contactar.php?id=$1 [L,QSA]

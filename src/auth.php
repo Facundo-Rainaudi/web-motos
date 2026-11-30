@@ -50,8 +50,11 @@ function user_exists(PDO $pdo, int $userId): bool
  * sin tocar la base. Si está todo bien, guarda el usuario y devuelve
  * ['ok' => true, 'user_id' => int]. La contraseña siempre se guarda hasheada
  * con password_hash(); jamás el texto plano.
+ * $whatsapp es el número de contacto del vendedor: se valida con
+ * validate_whatsapp() y se guarda en la columna users.phone (rediseño
+ * 2026-11-26: esa columna pasó a guardar el WhatsApp en formato "549…").
  */
-function register_user(PDO $pdo, string $fullName, string $email, string $password, string $phone): array
+function register_user(PDO $pdo, string $fullName, string $email, string $password, string $whatsapp): array
 {
     $errors = [];
 
@@ -70,9 +73,9 @@ function register_user(PDO $pdo, string $fullName, string $email, string $passwo
         $errors['password'] = $passwordResult['error'];
     }
 
-    $phoneResult = validate_phone($phone);
-    if (!$phoneResult['ok']) {
-        $errors['phone'] = $phoneResult['error'];
+    $whatsappResult = validate_whatsapp($whatsapp);
+    if (!$whatsappResult['ok']) {
+        $errors['whatsapp'] = $whatsappResult['error'];
     }
 
     if ($errors !== []) {
@@ -92,10 +95,29 @@ function register_user(PDO $pdo, string $fullName, string $email, string $passwo
         'full_name' => $nameResult['value'],
         'email' => $emailResult['value'],
         'password_hash' => password_hash($passwordResult['value'], PASSWORD_DEFAULT),
-        'phone' => $phoneResult['value'],
+        'phone' => $whatsappResult['value'],
     ]);
 
     return ['ok' => true, 'user_id' => (int) $pdo->lastInsertId(), 'errors' => []];
+}
+
+/**
+ * Actualiza el número de WhatsApp del usuario (rediseño 2026-11-26): valida
+ * con validate_whatsapp() y, si está bien, lo guarda en users.phone.
+ * Devuelve ['ok' => true] o ['ok' => false, 'errors' => ['whatsapp' => msg]].
+ */
+function update_user_whatsapp(PDO $pdo, int $userId, string $whatsapp): array
+{
+    $result = validate_whatsapp($whatsapp);
+
+    if (!$result['ok']) {
+        return ['ok' => false, 'errors' => ['whatsapp' => $result['error']]];
+    }
+
+    $stmt = $pdo->prepare('UPDATE users SET phone = :phone WHERE id = :id');
+    $stmt->execute(['phone' => $result['value'], 'id' => $userId]);
+
+    return ['ok' => true, 'errors' => []];
 }
 
 /**

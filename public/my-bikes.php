@@ -29,10 +29,13 @@ require __DIR__ . '/../views/header.php';
     <?php else: ?>
         <div class="my-bikes">
             <?php foreach ($bikes as $bike): ?>
-                <?php require __DIR__ . '/../views/bike_card.php'; ?>
+                <!-- Cada moto es una unidad (tarjeta + acciones) para poder
+                     disponerlas en grilla (rediseño 2026-11-30). -->
+                <div class="my-bike-item">
+                    <?php require __DIR__ . '/../views/bike_card.php'; ?>
 
-                <!-- Acciones de dueño: se ven solo acá, en SU listado. -->
-                <div class="owner-actions">
+                    <!-- Acciones de dueño: se ven solo acá, en SU listado. -->
+                    <div class="owner-actions">
                     <a class="button" href="/edit-bike.php?id=<?= (int) $bike['id'] ?>">Editar</a>
 
                     <form method="post" action="/bike_actions.php"
@@ -51,6 +54,7 @@ require __DIR__ . '/../views/header.php';
                             <?= $bike['status'] === 'sold' ? 'Volver a disponible' : 'Marcar como vendida' ?>
                         </button>
                     </form>
+                </div>
                 </div>
             <?php endforeach; ?>
         </div>

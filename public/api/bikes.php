@@ -34,6 +34,8 @@ try {
         'id' => (int) $bike['id'],
         'title' => $bike['title'],
         'brand' => $bike['brand'],
+        // La tarjeta muestra "Nueva"/"Usada" en su línea de datos 
+        'condition' => $bike['condition'],
         'price' => $bike['price'],
         'currency' => $bike['currency'],
         'status' => $bike['status'],

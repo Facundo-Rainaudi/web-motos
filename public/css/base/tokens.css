@@ -19,6 +19,20 @@
     --color-danger-bg: #fbe5e9;
     --focus-ring: rgba(15, 107, 112, 0.35); /* aro de foco accesible */
 
+    /* Paleta del rediseño de la vitrina (2026-11-26): nombres nuevos para
+       no cambiar los tokens históricos que usan las demás páginas. */
+    --color-heading: #16233f;      /* títulos de tarjeta y de página */
+    --color-header: #16233f;       /* fondo del header (rediseño 2026-11-26) */
+    --color-muted: #4d576b;        /* marca, datos y contador */
+    --color-line-soft: #e1e5ee;    /* borde de tarjetas y panel */
+    --color-field-line: #c5ccdb;   /* borde de inputs y selects */
+    --color-teal: #2b808b;         /* botón "Crear cuenta" y foco */
+    --color-teal-hover: #2f8b96;   /* hover del botón teal */
+    --color-teal-focus: #7fd1da;   /* foco del logo sobre el azul del header */
+    --color-price: #1f5f68;        /* precio de la tarjeta */
+    --color-media-bg: #eceff5;     /* fondo de la foto / placeholder */
+    --color-placeholder: #6b7488;  /* ícono de "Sin foto" */
+
     /* Escala de espaciado: 4 / 8 / 16 / 24 / 32 */
     --space-1: 4px;
     --space-2: 8px;
@@ -36,5 +50,16 @@
     /* Formas */
     --radius-sm: 6px;
     --radius-md: 10px;
+    --radius-lg: 16px;
     --radius-pill: 999px;
+
+    /* Medidas del layout de la vitrina (rediseño 2026-11-26) */
+    --page-max: 1600px;
+    --page-pad: 20px;
+    --sidebar-width: 260px;
+    --layout-gap: 20px;
+    /* Alto del header a descontar en el sticky del panel de filtros. El
+       header NO es sticky, así que vale 0; si algún día lo fijamos, pasa a
+       72px y el panel se pega debajo de él. */
+    --header-h: 0px;
 }

@@ -8,8 +8,8 @@ sin frameworks ni librerías en producción.
 ## Funcionalidades
 
 - **Cuentas**: registro con validaciones (correo, clave ≥ 8 caracteres,
-  teléfono `+54 11…`), login/logout con sesión segura (cookie httponly)
-  y token CSRF en todos los formularios.
+  WhatsApp normalizado a `549…`), login/logout con sesión segura (cookie
+  httponly) y token CSRF en todos los formularios.
 - **Publicar**: alta de motos (título, marca, descripción, precio con
   coma o punto, condición nueva/usada, moneda) con hasta 4 fotos.
 - **Vitrina**: listado público ordenado por fecha (más reciente
@@ -22,9 +22,10 @@ sin frameworks ni librerías en producción.
   selección activa.
 - **Gestión del dueño**: editar publicación (datos y fotos), vender o
   reactivar, borrar; "Mis publicaciones" muestra sólo las propias.
-- **Detalle de moto**: ficha completa con fotos y datos del vendedor.
-- Pendiente (fuera de alcance de las specs cerradas): botón de WhatsApp
-  para contactar al vendedor.
+- **Detalle de moto**: ficha pública con fotos y datos del vendedor.
+- **Contacto por WhatsApp**: botón "Hablar con el vendedor" en el detalle
+  (redirect a `wa.me` por la ruta `/moto/{id}/contactar`, sin exponer el
+  número en el HTML) y "Mi cuenta" para editar el propio número.
 
 ## Cómo levantarlo
 
@@ -37,11 +38,17 @@ docker compose up -d
 # 2. Configuración (una sola vez)
 cp src/config.example.php src/config.php   # en Docker: root / root
 
-# 3. Cargar el esquema (users, bikes, photos)
+# 3. Cargar el esquema (users, bikes, photos, whatsapp_contacts)
 docker compose exec -T db mysql -uroot -proot bike_center < sql/schema.sql
 
-# 4. Servidor de desarrollo
-php -S localhost:8000 -t public
+# 4. (opcional) datos de prueba
+docker compose exec -T db mysql -uroot -proot bike_center < sql/seed.sql
+
+# 5. Migraciones (normaliza users.phone a WhatsApp y crea whatsapp_contacts)
+php bin/migrate.php
+
+# 6. Servidor de desarrollo
+php -S localhost:8000 -t public router.php
 ```
 
 Sitio en http://localhost:8000 · phpMyAdmin en http://localhost:8080

@@ -1,90 +1,86 @@
 <?php
-// views/filter_bar.php — panel de filtros de la vitrina
-// (spec 02, RF-11, RF-12 y RNF-7), con el aspecto pedido por el usuario
-// (2026-10-21, inspirado en paneles de mercado tipo AutoMarket): título
-// "Filtros", filas separadas por hairlines, grupos plegables y el botón de
-// aplicar al fondo, ancho completo.
+// views/filter_bar.php — panel de filtros de la vitrina (spec 02, RF-11,
+// RF-12 y RNF-7) con el aspecto del rediseño 2026-11-26: campos visibles,
+// sin acordeones, todo a la vista en una tarjeta blanca.
 //
 // Cómo funciona:
-// - Sigue siendo un formulario GET hacia "/": con el JavaScript apagado todo
+// - Sigue siendo un formulario GET hacia "/": con JavaScript apagado todo
 //   funciona; "Aplicar filtros" es un submit normal del navegador.
-// - Los grupos (Condición, Moneda, Precio) son <details> nativos: sin JS.
-//   Si el grupo trae una opción activa de la URL, nace abierto (open), así
-//   al recargar se ve la selección re-poblada (RF-13).
-// - Cada campo conserva su label visible con for/id: el <summary> nombra la
-//   categoría y el label de adentro nombra el campo (no se pisan los textos
-//   porque usan palabras distintas).
-// - "Solo disponibles" es un checkbox REAL (envía status=available en la
-//   URL); la palanca es sólo su cara visual, hecha con CSS puro.
-// - Los valores salen del array YA parseado por filters.php (lista blanca)
-//   y el texto se imprime siempre con htmlspecialchars: literal, nunca
-//   etiquetas ejecutables (RF-11, seguridad de la constitución).
+// - Cada campo conserva su label visible (14 px, semibold) y su name/id
+//   históricos: búsqueda, condición, moneda, precio y estado. Los valores
+//   salen del array YA parseado por filters.php (lista blanca) y se imprimen
+//   siempre con htmlspecialchars: literal, nunca etiquetas ejecutables.
+// - Condición y Moneda son <select> nativos con la opción "Todas" (vacía) y
+//   un chevron dibujado por CSS; no hay <details> que oculten la selección.
+// - Precio son dos inputs con una raya en el medio (Mín. / Máx.), con
+//   inputmode decimal para aceptar coma o punto como en publicar (RF-3).
+// - "Solo disponibles" es un checkbox REAL: envía status=available sin JS.
+//   Lleva role="switch" y aria-checked (sincronizado por js/filters.js) para
+//   que el lector de pantalla lo anuncie como interruptor; la palanca de
+//   48×28 px es su cara visual, hecha con CSS.
 //
 // Recibe $filters (resultado de parse_feed_filters) desde index.php.
 
+// El estado inicial del switch, también para cuando no hay JavaScript.
+$statusChecked = $filters['status'] === 'available';
 ?>
 <form class="filter-bar card" method="get" action="/">
     <h2 class="filter-bar-title">Filtros</h2>
 
-    <div class="filter-row">
+    <div class="filter-field">
         <label for="filter-q">Buscar</label>
         <!-- type=search + maxlength: teclado cómodo en celular y el tope de
              80 caracteres del RF-11 ya en el campo. -->
         <input type="search" id="filter-q" name="q" maxlength="80"
                value="<?= htmlspecialchars($filters['q'] ?? '') ?>"
-               placeholder="Marca o modelo, por ejemplo: Yamaha">
+               placeholder="Marca o modelo">
     </div>
 
-    <div class="filter-row">
-        <!-- Grupo plegable: abierto de fábrica si trae una opción activa,
-             para que la selección se vea al recargar la URL. -->
-        <details class="filter-group"<?= $filters['condition'] !== null ? ' open' : '' ?>>
-            <summary class="filter-group-title">Condición</summary>
-            <label for="filter-condition">Nueva o usada</label>
-            <select id="filter-condition" name="condition">
-                <option value="">Todas</option>
-                <option value="new"<?= $filters['condition'] === 'new' ? ' selected' : '' ?>>Nueva</option>
-                <option value="used"<?= $filters['condition'] === 'used' ? ' selected' : '' ?>>Usada</option>
-            </select>
-        </details>
+    <div class="filter-field">
+        <label for="filter-condition">Condición</label>
+        <!-- Select nativo: el chevron es sólo pintura (CSS), así el control
+             sigue abriendo el menú del sistema sin JavaScript. -->
+        <select id="filter-condition" name="condition">
+            <option value="">Todas</option>
+            <option value="new"<?= $filters['condition'] === 'new' ? ' selected' : '' ?>>Nueva</option>
+            <option value="used"<?= $filters['condition'] === 'used' ? ' selected' : '' ?>>Usada</option>
+        </select>
     </div>
 
-    <div class="filter-row">
-        <details class="filter-group"<?= $filters['currency'] !== null ? ' open' : '' ?>>
-            <summary class="filter-group-title">Moneda</summary>
-            <label for="filter-currency">Pesos o dólares</label>
-            <select id="filter-currency" name="currency">
-                <option value="">Todas</option>
-                <option value="ARS"<?= $filters['currency'] === 'ARS' ? ' selected' : '' ?>>Pesos (ARS)</option>
-                <option value="USD"<?= $filters['currency'] === 'USD' ? ' selected' : '' ?>>Dólares (USD)</option>
-            </select>
-        </details>
+    <div class="filter-field">
+        <label for="filter-currency">Moneda</label>
+        <select id="filter-currency" name="currency">
+            <option value="">Todas</option>
+            <option value="ARS"<?= $filters['currency'] === 'ARS' ? ' selected' : '' ?>>Pesos (ARS)</option>
+            <option value="USD"<?= $filters['currency'] === 'USD' ? ' selected' : '' ?>>Dólares (USD)</option>
+        </select>
     </div>
 
-    <div class="filter-row">
-        <details class="filter-group"<?= ($filters['min'] !== null || $filters['max'] !== null) ? ' open' : '' ?>>
-            <summary class="filter-group-title">Precio</summary>
+    <fieldset class="filter-field filter-price">
+        <legend class="filter-price-legend">Precio</legend>
+        <div class="filter-price-inputs">
             <!-- text + inputmode decimal: acepta coma o punto como al
-                 publicar (RF-3); type="number" rechazaría la coma. -->
-            <label for="filter-min">Precio mínimo</label>
+                 publicar (RF-3); type="number" rechazaría la coma. El label
+                 visible es la leyenda "Precio"; cada input suma su nombre
+                 accesible con aria-label. -->
             <input type="text" inputmode="decimal" id="filter-min" name="min"
                    value="<?= htmlspecialchars($filters['min'] ?? '') ?>"
-                   placeholder="0">
-            <label for="filter-max">Precio máximo</label>
+                   placeholder="Mín." aria-label="Precio mínimo">
+            <span class="filter-price-dash" aria-hidden="true">–</span>
             <input type="text" inputmode="decimal" id="filter-max" name="max"
                    value="<?= htmlspecialchars($filters['max'] ?? '') ?>"
-                   placeholder="Sin tope">
-        </details>
-    </div>
+                   placeholder="Máx." aria-label="Precio máximo">
+        </div>
+    </fieldset>
 
-    <div class="filter-row">
-        <!-- Checkbox real + palanca de CSS: el input queda visualmente oculto
-             pero enfocable (el foco visible se dibuja en la palanca); si está
-             marcado, la URL lleva status=available. Sin marcar (por defecto)
-             se muestran todas, como hasta ahora (RF-4 intacto). -->
-        <label class="filter-check" for="filter-status">
-            Solo disponibles
-            <input type="checkbox" id="filter-status" name="status" value="available"<?= $filters['status'] === 'available' ? ' checked' : '' ?>>
+    <!-- Separador + interruptor: el checkbox real queda visualmente oculto
+         pero enfocable (el foco se dibuja en la palanca); si está marcado,
+         la URL lleva status=available. Sin marcar se muestran todas (RF-4). -->
+    <div class="filter-field filter-status-field">
+        <label class="filter-status" for="filter-status">
+            <span>Solo disponibles</span>
+            <input type="checkbox" id="filter-status" name="status" value="available"<?= $statusChecked ? ' checked' : '' ?>
+                   role="switch" aria-checked="<?= $statusChecked ? 'true' : 'false' ?>">
             <span class="filter-switch" aria-hidden="true"></span>
         </label>
     </div>

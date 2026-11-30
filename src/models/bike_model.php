@@ -173,12 +173,16 @@ function count_bikes_matching(PDO $pdo, array $filters): int
  * Una moto con el nombre de su dueño, para el detalle (RF-5).
  * Devuelve null si la moto no existe o fue borrada: en ambos casos el detalle
  * muestra "no disponible" sin filtrar ningún otro dato.
+ * Trae también el WhatsApp del vendedor (seller_whatsapp): el detalle lo usa
+ * SÓLO para decidir si muestra el botón de contacto (has_valid_whatsapp);
+ * jamás se imprime el número en el HTML.
  */
 function find_bike_with_owner(PDO $pdo, int $bikeId): ?array
 {
     $stmt = $pdo->prepare(
         'SELECT b.id, b.user_id, b.title, b.brand, b.`condition`, b.price, b.currency,
-                b.description, b.status, b.created_at, u.full_name AS seller_name
+                b.description, b.status, b.created_at, u.full_name AS seller_name,
+                u.phone AS seller_whatsapp
          FROM bikes b
          JOIN users u ON u.id = b.user_id
          WHERE b.id = :id'
@@ -187,6 +191,40 @@ function find_bike_with_owner(PDO $pdo, int $bikeId): ?array
     $bike = $stmt->fetch();
 
     return $bike === false ? null : $bike;
+}
+
+/**
+ * Datos mínimos para la ruta de contacto /moto/{id}/contactar (rediseño
+ * 2026-11-26): el WhatsApp del vendedor y lo necesario para el mensaje.
+ * Devuelve null si la moto no existe. El número viaja sólo acá, de la base a
+ * la redirección, sin pasar nunca por el HTML ni por una respuesta JSON.
+ */
+function find_bike_for_contact(PDO $pdo, int $bikeId): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT b.id, b.user_id, b.status, b.title, b.brand, b.price, b.currency,
+                u.phone AS seller_whatsapp
+         FROM bikes b
+         JOIN users u ON u.id = b.user_id
+         WHERE b.id = :id'
+    );
+    $stmt->execute(['id' => $bikeId]);
+    $bike = $stmt->fetch();
+
+    return $bike === false ? null : $bike;
+}
+
+/**
+ * Registra un intento de contacto por WhatsApp (métricas, rediseño
+ * 2026-11-26): fecha, moto y vendedor. No guarda el número ni la IP del
+ * comprador, sólo el hecho de que alguien tocó "Hablar con el vendedor".
+ */
+function log_whatsapp_contact(PDO $pdo, int $bikeId, int $sellerId): void
+{
+    $stmt = $pdo->prepare(
+        'INSERT INTO whatsapp_contacts (bike_id, seller_id) VALUES (:bike_id, :seller_id)'
+    );
+    $stmt->execute(['bike_id' => $bikeId, 'seller_id' => $sellerId]);
 }
 
 /**

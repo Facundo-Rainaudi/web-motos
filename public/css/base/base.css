@@ -35,18 +35,34 @@ a {
     color: var(--color-navy);
 }
 
-/* Foco visible en todo lo interactivo (accesibilidad con Teclado). El
-   recuadro de foto tiene su propio foco, en components/forms.css. */
+/* Foco visible en todo lo interactivo (accesibilidad con Teclado): aro de
+   2 px teal, el mismo en botones, inputs, selects y enlaces del rediseño
+   (2026-11-26). El recuadro de foto tiene su propio foco, en
+   components/forms.css. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid var(--focus-ring);
+    outline: 2px solid var(--color-teal);
     outline-offset: 2px;
 }
 
 /* Texto secundario: utilidad usada en todas las páginas. */
 .muted {
     color: var(--color-ink-soft);
+}
+
+/* Texto sólo para lectores de pantalla: oculto visualmente pero presente en
+   el árbol de accesibilidad (patrón habitual de "visually hidden"). */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }

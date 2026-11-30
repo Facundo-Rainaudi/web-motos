@@ -44,6 +44,15 @@ textarea:focus {
     box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
+/* Teclado: además del halo, el aro de 2 px teal del rediseño, visible
+   incluso cuando el navegador no pinta el box-shadow (alto contraste). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
 /* Errores de campo: texto rojo, sin banner (quedaría pesado abajo de
    cada campo). Los mensajes de página van en banners, en flash.css. */
 .error {
@@ -57,6 +66,37 @@ textarea:focus {
     color: var(--color-ok);
     margin: var(--space-2) 0;
     font-weight: 600;
+}
+
+/* Texto de ayuda bajo un campo (ej: el ejemplo del número de WhatsApp). */
+.field-hint {
+    margin: var(--space-1) 0 0;
+    color: var(--color-ink-soft);
+    font-size: var(--text-sm);
+}
+
+/* Texto corto de consentimiento, más tenue que la ayuda. */
+.field-consent {
+    margin: var(--space-1) 0 0;
+    color: var(--color-ink-soft);
+    font-size: var(--text-sm);
+    font-style: italic;
+}
+
+/* Aviso tipo warning de página (ej: "cargá tu WhatsApp"): no es error ni
+   éxito, así que usa un ámbar suave distinto de .error y .notice. */
+.warn {
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
+    background: #fff7e6;
+    color: #7a4d00;
+    border: 1px solid #f0d9a8;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+}
+
+.warn a {
+    color: var(--color-accent-strong);
 }
 
 /* Recuadros de fotos (RF-3, RF-6): uno por foto, clicables. Los comparten
@@ -101,7 +141,7 @@ textarea:focus {
 /* Foco visible del recuadro: el input real está invisible, así que el aro
    se dibuja sobre el label (llega con Tab igual). */
 label.photo-slot:focus-within {
-    outline: 3px solid var(--focus-ring);
+    outline: 2px solid var(--color-teal);
     outline-offset: 2px;
 }
 

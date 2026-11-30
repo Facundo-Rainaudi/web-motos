@@ -14,5 +14,7 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/storage.php';
+require_once __DIR__ . '/url.php';
+require_once __DIR__ . '/rate_limit.php';
 require_once __DIR__ . '/models/photo_model.php';
 require_once __DIR__ . '/models/bike_model.php';

@@ -19,7 +19,7 @@ Stack obligatorio: PHP (back), MySQL, HTML y CSS (front), JavaScript.
 - Base de datos: MySQL 8.4 en Docker, accesible en 127.0.0.1:3307.
 - Levantar base: `docker compose up -d` / apagar: `docker compose stop`
 - phpMyAdmin: http://localhost:8080 (root / root)
-- Ejecutar el sitio: `php -S localhost:8000 -t public`
+- Ejecutar el sitio: `php -S localhost:8000 -t public router.php`
 - Revisar sintaxis: `php -l <archivo>`
 - Credenciales reales en `src/config.php` (no se sube a Git); el modelo
   es `src/config.example.php`.

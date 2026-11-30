@@ -147,7 +147,7 @@ describe('api/bikes.php (RNF-3)', function () {
 
         expect(count($first['bikes']))->toBe(6)
             ->and($first['has_more'])->toBeTrue()
-            ->and($first['bikes'][0])->toHaveKeys(['id', 'title', 'brand', 'price', 'currency', 'status', 'photo', 'url']);
+            ->and($first['bikes'][0])->toHaveKeys(['id', 'title', 'brand', 'condition', 'price', 'currency', 'status', 'photo', 'url']);
     });
 
     it('incluye la foto principal para que la tarjeta por scroll también la tenga', function () {
@@ -220,7 +220,7 @@ describe('api/bikes.php con filtros (RF-13, RNF-7)', function () {
             ->and($data['has_more'])->toBeFalse()
             // La forma del JSON no cambió: mismas claves de arriba y por moto.
             ->and(array_keys($data))->toBe(['bikes', 'has_more'])
-            ->and(array_keys($data['bikes'][0]))->toBe(['id', 'title', 'brand', 'price', 'currency', 'status', 'photo', 'url']);
+            ->and(array_keys($data['bikes'][0]))->toBe(['id', 'title', 'brand', 'condition', 'price', 'currency', 'status', 'photo', 'url']);
     });
 
     it('pagina con filtros sin repetir ni perder motos aunque se publiquen nuevas en el medio', function () {

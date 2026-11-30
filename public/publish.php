@@ -136,6 +136,14 @@ require __DIR__ . '/../views/header.php';
     <h1>Publicar una moto</h1>
     <p class="muted">Completá los datos y subí entre 1 y 4 fotos. Cualquier visitante va a ver el resumen en la vitrina; el detalle completo, los usuarios registrados.</p>
 
+    <?php
+    // Si el vendedor no tiene WhatsApp cargado, avisamos antes de publicar:
+    // sin número los compradores no van a poder contactarlo.
+    $me = find_user_by_id(db_connect(), (int) current_user_id());
+    if ($me !== null && !has_valid_whatsapp($me['phone'] ?? null)): ?>
+        <p class="warn">Todavía no cargaste tu WhatsApp: los compradores no van a poder contactarte. <a href="/profile.php">Cargalo en Mi cuenta</a>.</p>
+    <?php endif; ?>
+
     <?php if (isset($errors['_form'])): ?>
         <p class="error"><?= htmlspecialchars($errors['_form']) ?></p>
     <?php endif; ?>

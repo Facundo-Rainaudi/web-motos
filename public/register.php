@@ -16,7 +16,7 @@ if (current_user_id() !== null) {
 }
 
 $errors = [];
-$old = ['full_name' => '', 'email' => '', 'phone' => ''];
+$old = ['full_name' => '', 'email' => '', 'whatsapp' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check(isset($_POST['csrf_token']) ? (string) $_POST['csrf_token'] : null)) {
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             (string) ($_POST['full_name'] ?? ''),
             (string) ($_POST['email'] ?? ''),
             (string) ($_POST['password'] ?? ''),
-            (string) ($_POST['phone'] ?? '')
+            (string) ($_POST['whatsapp'] ?? '')
         );
 
         if ($result['ok']) {
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $old = [
             'full_name' => (string) ($_POST['full_name'] ?? ''),
             'email' => (string) ($_POST['email'] ?? ''),
-            'phone' => (string) ($_POST['phone'] ?? ''),
+            'whatsapp' => (string) ($_POST['whatsapp'] ?? ''),
         ];
     }
 }
@@ -78,10 +78,13 @@ require __DIR__ . '/../views/header.php';
             <p class="error"><?= htmlspecialchars($errors['password']) ?></p>
         <?php endif; ?>
 
-        <label for="phone">Teléfono (10 dígitos, sin espacios ni signos)</label>
-        <input type="text" id="phone" name="phone" value="<?= htmlspecialchars($old['phone']) ?>" required>
-        <?php if (isset($errors['phone'])): ?>
-            <p class="error"><?= htmlspecialchars($errors['phone']) ?></p>
+        <label for="whatsapp">WhatsApp</label>
+        <input type="tel" id="whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel"
+               value="<?= htmlspecialchars($old['whatsapp']) ?>" required>
+        <p class="field-hint">Con este número te van a contactar los compradores. Ej: 3576 414414 (sin 0 ni 15)</p>
+        <p class="field-consent">Este número se usará para que los compradores te contacten por WhatsApp</p>
+        <?php if (isset($errors['whatsapp'])): ?>
+            <p class="error"><?= htmlspecialchars($errors['whatsapp']) ?></p>
         <?php endif; ?>
 
         <button type="submit" class="button">Crear cuenta</button>

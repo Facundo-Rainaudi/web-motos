@@ -1,60 +1,203 @@
 /* public/css/components/bike-card.css — tarjeta resumida de moto
-   (sección 4). La usan la vitrina (index.php) y "Mis publicaciones"
-   (my-bikes.php) a través de views/bike_card.php; js/feed.js arma las
-   mismas tarjetas para las tandas siguientes. */
-/* La foto manda y el precio (petróleo, extra-bold) es el protagonista del
-   dato. Sin hover de elevación: la card se queda quieta y sólo su enlace
-   reacciona. */
+   (sección 4), rediseño 2026-11-26. La usan la vitrina (index.php) y "Mis
+   publicaciones" (my-bikes.php) a través de views/bike_card.php; js/feed.js
+   arma las mismas tarjetas para las tandas siguientes.
+   La tarjeta es una columna flex: la zona de la foto (.bike-media) puede
+   crecer para llenar la altura que le da la grilla de la vitrina, y el
+   cuerpo (marca, modelo, condición y precio) conserva su tamaño natural. */
 .bike-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    padding: var(--space-3);
+    position: relative; /* ancla del link estirado (.card-link::after) */
+    display: flex;
+    flex-direction: column;
     margin-bottom: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(22, 35, 63, 0.04);
+    cursor: pointer; /* toda la tarjeta es un link */
+    -webkit-tap-highlight-color: transparent; /* toque limpio en celular */
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.bike-card h2 {
-    margin: 0 0 var(--space-1);
-    font-size: var(--text-lg);
+/* Hover: la tarjeta se eleva apenas y la sombra se marca. Es la única
+   animación del catálogo y sólo responde a la acción del usuario. */
+.bike-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(22, 35, 63, 0.1);
 }
 
-.bike-card h2 a {
-    color: var(--color-navy);
+/* Quien pide menos movimiento no recibe la elevación. */
+@media (prefers-reduced-motion: reduce) {
+    .bike-card {
+        transition: none;
+    }
+
+    .bike-card:hover {
+        transform: none;
+    }
+}
+
+/* Zona de la foto. En el flujo normal (mis publicaciones, celular y
+   tablet) mantiene el 4:3 de siempre; la vitrina de escritorio la estira
+   con flex desde pages/home.css. overflow:hidden recorta la imagen y el
+   cartel de estado. */
+.bike-media {
+    position: relative;
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 3;
+    background: var(--color-media-bg);
+    overflow: hidden;
+}
+
+/* La imagen va absoluta y llena la zona: así el object-fit manda y la
+   tarjeta puede cambiar de alto sin deformarla. center 60% deja la moto
+   (que suele estar en el tercio inferior de la foto) a la vista. */
+.bike-photo {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+}
+
+/* Recorte de estudio con fondo blanco detectado por js/card-photo.js:
+   contain para no cortar la moto y multiply para fundir el blanco con el
+   gris de la tarjeta. */
+.bike-photo.is-cutout {
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+/* Placeholder de una moto sin foto: ícono de líneas grande y, debajo, el
+   texto "Sin foto". Nunca un bloque de color plano. El SVG es decorativo y
+   vive en el CSS (el texto es lo que lee el lector de pantalla). */
+.bike-media-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.bike-empty-icon {
+    width: 72px;
+    height: 45px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40' fill='none' stroke='%236b7488' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='29' r='7'/%3E%3Ccircle cx='52' cy='29' r='7'/%3E%3Cpath d='M12 29h13l7-13h8l4 13h8'/%3E%3Cpath d='M25 16h15'/%3E%3Cpath d='M40 16l4-6h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Cuerpo de la tarjeta: marca, modelo, línea de datos y precio. */
+.bike-body {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 18px;
+}
+
+/* Marca en versalitas: 12 px, semibold y gris. Sólo dentro de la tarjeta;
+   el detalle conserva su estilo de .bike-brand más abajo. */
+.bike-card .bike-brand {
+    margin: 0 0 6px;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.bike-title {
+    margin: 0 0 4px;
+    color: var(--color-heading);
+    font-size: 19px;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+/* Link estirado: el único <a> de la tarjeta. Mantiene el color del título y
+   su ::after cubre TODA la tarjeta (inset: 0 sobre .bike-card), así cualquier
+   punto la abre. */
+.bike-card .card-link {
+    color: inherit;
     text-decoration: none;
 }
 
-.bike-card h2 a:hover {
+.bike-card .card-link:hover {
     color: var(--color-accent-strong);
+    text-decoration: underline; /* indica que es un link */
 }
 
-/* Miniatura: llena el ancho, recorta sin deformar (cover), 4:3. */
-.bike-photo {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
-    margin-bottom: var(--space-2);
-    background: var(--color-line); /* respiro mientras carga */
+.bike-card .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
+/* El foco de teclado rodea toda la tarjeta (no sólo el título): se pinta en
+   la tarjeta con :has(:focus-visible) y se apaga el aro propio del link para
+   no duplicar. Tab = una sola parada por tarjeta. Se usa :focus-visible (no
+   :focus-within) para que el aro NO quede "pegado" al volver con el botón
+   Atrás: el foco restaurado por el navegador no es :focus-visible. */
+.bike-card .card-link:focus-visible {
+    outline: none;
+}
+
+.bike-card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: var(--radius-lg);
+}
+
+/* Línea de datos: hoy muestra la condición ("Nueva"/"Usada"), porque la
+   base no guarda año, km ni cc (decisión 2026-11-26). */
+.bike-condition {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Precio: siempre en una línea y con un tamaño que se achica antes que
+   recortarse ("ARS 12.000.000" entra aun en tarjetas angostas). */
+.bike-card .bike-price {
+    margin: 10px 0 0;
+    color: var(--color-price);
+    font-size: clamp(18px, 2vw, 21px);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Moto vendida: la foto se apaga, el cartel de estado NO (sigue legible) y
+   el precio pasa a gris. */
+.bike-card.is-sold .bike-photo,
+.bike-card.is-sold .bike-media-empty {
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+.bike-card.is-sold .bike-price {
+    color: #5b6475;
+}
+
+/* Estilo histórico de la marca para el detalle (bike.php usa .bike-brand
+   fuera de una tarjeta). */
 .bike-brand {
-    color: var(--color-ink-soft);
     margin: 0 0 var(--space-2);
+    color: var(--color-ink-soft);
     font-size: var(--text-sm);
 }
 
-/* El precio en petróleo y negrita: es lo que el comprador busca primero
-   y el único color de acento del sitio. El tamaño grande del detalle vive
-   en pages/bike-detail.css (.bike-price-big). */
+/* Color y peso base del precio para el detalle; el tamaño grande lo pone
+   .bike-price-big en pages/bike-detail.css. */
 .bike-price {
     margin: 0;
-    color: var(--color-accent);
+    color: var(--color-price);
     font-weight: 800;
-}
-
-/* Estado vendido: además de la etiqueta, la foto se apaga un poco
-   (degradación natural si el navegador no entiende :has). */
-.bike-card:has(.badge-sold) .bike-photo {
-    filter: grayscale(0.55) opacity(0.85);
 }

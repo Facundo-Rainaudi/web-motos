@@ -1,15 +1,67 @@
 /* public/css/pages/my-bikes.css — listado "Mis publicaciones"
-   (my-bikes.php): acciones de dueño bajo cada tarjeta (sección 7). */
-/* Fila de acciones bajo cada tarjeta de "Mis publicaciones". */
+   (my-bikes.php): grilla de tarjetas y acciones de dueño (sección 7,
+   rediseño 2026-11-30). */
+/* Grilla: 1 columna en celular, 2 en escritorio, para que cada tarjeta
+   quede chica en vez de ocupar todo el ancho de la página. */
+.my-bikes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+}
+
+/* Cada moto es una unidad (tarjeta + acciones) en columna flex: la tarjeta
+   arriba y sus acciones pegadas debajo; el espacio entre filas lo pone el
+   gap de la grilla. */
+.my-bike-item {
+    display: flex;
+    flex-direction: column;
+}
+
+/* La tarjeta dentro de la grilla no lleva su margen inferior de lista. */
+.my-bike-item .bike-card {
+    margin-bottom: 0;
+}
+
+/* Fila de acciones: los tres botones SIEMPRE en una línea, del mismo alto y
+   compactos para que quepan en la tarjeta chica. */
 .owner-actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    align-items: center;
-    margin: calc(-1 * var(--space-1)) 0 var(--space-4);
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    align-items: stretch;
+    margin: var(--space-2) 0 0;
+}
+
+/* El enlace "Editar" y los dos <form> reparten el ancho de la tarjeta. */
+.owner-actions > * {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .owner-actions form,
 .owner-actions .button {
     margin: 0;
+}
+
+/* Botones compactos: menos padding y font para que entren los tres juntos
+   sin bajar de línea (el texto se centra y puede partir si hiciera falta). */
+.owner-actions .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* El botón llena su <form>, que es el flex item que reparte el ancho. */
+.owner-actions form .button {
+    width: 100%;
+}
+
+@media (min-width: 700px) {
+    .my-bikes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }

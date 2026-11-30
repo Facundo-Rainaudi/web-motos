@@ -62,43 +62,43 @@ describe('validate_full_name (RF-1)', function () {
     });
 });
 
-describe('validate_phone (RF-1)', function () {
-    it('devuelve el teléfono en formato +54 11 ignorando espacios y guiones', function () {
-        $result = validate_phone('11 5555-5555');
+describe('validate_whatsapp (rediseño 2026-11-26)', function () {
+    it('normaliza a 549 + 10 dígitos en los cuatro formatos aceptados', function () {
+        expect(normalize_whatsapp('+54 9 3576 41-4414'))->toBe('5493576414414')
+            ->and(normalize_whatsapp('03576 15414414'))->toBe('5493576414414')
+            ->and(normalize_whatsapp('3576414414'))->toBe('5493576414414')
+            ->and(normalize_whatsapp('11 15 2345 6789'))->toBe('5491123456789');
+    });
+
+    it('devuelve ok con el valor normalizado y sin error', function () {
+        $result = validate_whatsapp('(03576) 15 41-4414');
 
         expect($result['ok'])->toBeTrue()
-            ->and($result['value'])->toBe('+54 11 1155555555');
+            ->and($result['value'])->toBe('5493576414414');
     });
 
-    it('rechaza un teléfono con letras', function () {
-        $result = validate_phone('11555a5555');
-
-        expect($result['ok'])->toBeFalse()
-            ->and($result['error'])->toBe('El teléfono debe tener exactamente 10 dígitos, sin letras ni signos.');
+    it('rechaza un número que no encaja (longitud rara o vacío)', function () {
+        expect(validate_whatsapp('123'))->toMatchArray(['ok' => false])
+            ->and(validate_whatsapp(''))->toMatchArray(['ok' => false])
+            ->and(normalize_whatsapp('123456'))->toBeNull()      // 6 dígitos
+            ->and(normalize_whatsapp('12345678901'))->toBeNull() // 11 dígitos, sin 15
+            ->and(normalize_whatsapp(''))->toBeNull();
     });
 
-    it('rechaza un teléfono con signo más (no se admite código de país)', function () {
-        $result = validate_phone('+54 911 5555 5555');
-
-        expect($result['ok'])->toBeFalse();
+    it('no confunde un "15" del final del número con el prefijo de celular', function () {
+        // "+54 11 3576414415" (formato viejo) deja "113576414415": el "15"
+        // está al final, no entre el área (2-4 dígitos) y el número → ambiguo.
+        expect(normalize_whatsapp('+54 11 3576414415'))->toBeNull()
+            ->and(normalize_whatsapp('113576414415'))->toBeNull();
     });
+});
 
-    it('rechaza un teléfono con 9 dígitos', function () {
-        $result = validate_phone('115555555');
-
-        expect($result['ok'])->toBeFalse();
-    });
-
-    it('rechaza un teléfono con 11 dígitos', function () {
-        $result = validate_phone('11555555555');
-
-        expect($result['ok'])->toBeFalse();
-    });
-
-    it('rechaza un teléfono vacío', function () {
-        $result = validate_phone('');
-
-        expect($result['ok'])->toBeFalse();
+describe('has_valid_whatsapp (rediseño 2026-11-26)', function () {
+    it('reconoce un número ya normalizado y descarta el resto', function () {
+        expect(has_valid_whatsapp('5491123456789'))->toBeTrue()
+            ->and(has_valid_whatsapp('+54 11 1234 5678'))->toBeFalse()
+            ->and(has_valid_whatsapp(''))->toBeFalse()
+            ->and(has_valid_whatsapp(null))->toBeFalse();
     });
 });
 

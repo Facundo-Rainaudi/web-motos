@@ -18,7 +18,7 @@ describe('register_user (RF-1)', function () {
 
         expect($user['full_name'])->toBe('Ana Perez')
             ->and($user['email'])->toBe('ana@x.com')                 // minúsculas (RF-1)
-            ->and($user['phone'])->toBe('+54 11 1155555555')         // formato internacional (RF-1)
+            ->and($user['phone'])->toBe('5491155555555')             // WhatsApp 549… (rediseño 2026-11-26)
             ->and($user['password_hash'])->not->toBe('moto2026')     // nunca el texto plano
             ->and(password_verify('moto2026', $user['password_hash']))->toBeTrue();
     });
@@ -37,7 +37,7 @@ describe('register_user (RF-1)', function () {
         $result = register_user(test_db(), 'An', 'mal-email', 'corta', '123');
 
         expect($result['ok'])->toBeFalse()
-            ->and(array_keys($result['errors']))->toBe(['full_name', 'email', 'password', 'phone'])
+            ->and(array_keys($result['errors']))->toBe(['full_name', 'email', 'password', 'whatsapp'])
             ->and((int) test_db()->query('SELECT COUNT(*) FROM users')->fetchColumn())->toBe(0);
     });
 });

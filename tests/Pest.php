@@ -15,6 +15,8 @@ require_once __DIR__ . '/../src/session.php';
 require_once __DIR__ . '/../src/csrf.php';
 require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/storage.php';
+require_once __DIR__ . '/../src/url.php';
+require_once __DIR__ . '/../src/rate_limit.php';
 require_once __DIR__ . '/../src/models/photo_model.php';
 require_once __DIR__ . '/../src/models/bike_model.php';
 
@@ -43,7 +45,7 @@ uses()
     ->beforeEach(function () {
         $pdo = test_db();
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (['photos', 'bikes', 'users'] as $table) {
+        foreach (['whatsapp_contacts', 'photos', 'bikes', 'users'] as $table) {
             $pdo->exec("TRUNCATE TABLE `$table`");
         }
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');

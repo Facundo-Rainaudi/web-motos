@@ -79,7 +79,7 @@ function call_vitrina(array $get): string
 }
 
 describe('index.php con selección (RF-11 a RF-13)', function () {
-    it('muestra la barra de filtros siempre y sin contador sin selección', function () {
+    it('muestra la barra de filtros y el título con contador siempre', function () {
         $html = call_vitrina([]);
 
         // Los seis campos del contrato (RNF-7) y el envío GET a la raíz,
@@ -95,8 +95,10 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
             ->toContain('name="status"')
             ->toContain('Aplicar filtros')
             ->toContain('Limpiar filtros')
-            // Sin selección activa no hay contador (RF-13).
-            ->not->toContain('motos encontradas');
+            // El rediseño 2026-11-26 muestra el título y el contador siempre,
+            // también sin selección (con 0 motos si el sitio está vacío).
+            ->toContain('<h1 class="feed-title">Motos</h1>')
+            ->toContain('0 motos encontradas');
     });
 
     it('lista solo las coincidencias y muestra el contador en plural', function () {
@@ -106,8 +108,12 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
 
         $html = call_vitrina(['q' => 'fz']);
 
+        // La tarjeta separa marca y modelo y normaliza la marca; el título
+        // completo queda partido ("Yamaha" arriba y "FZ 25" abajo, con la
+        // marca en versalitas por CSS).
         expect($html)->toContain('2 motos encontradas')
-            ->toContain('Yamaha FZ 25')
+            ->toContain('>Yamaha<')
+            ->toContain('FZ 25')
             ->toContain('FZ Mono')
             ->not->toContain('Honda CB 190');
     });
@@ -154,7 +160,8 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
 
         $html = call_vitrina(['condition' => 'banana', 'min' => 'abc', 'status' => 'sold']);
 
-        expect($html)->not->toContain('motos encontradas')
+        // La URL inválida no filtra: se ven las dos y el contador las cuenta.
+        expect($html)->toContain('2 motos encontradas')
             ->toContain('Moto A')
             ->toContain('Moto B');
     });
@@ -170,7 +177,7 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
             ->not->toContain('<script>alert(1)');
     });
 
-    it('re-puebla los grupos, selects y palanca con la selección activa', function () {
+    it('re-puebla los selects, los precios y la palanca con la selección activa', function () {
         vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
 
         $html = call_vitrina([
@@ -184,10 +191,11 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
             ->toContain('value="USD" selected')
             ->toContain('value="available" checked')
             ->toContain('value="1.50"')
-            // Los grupos con selección activa nacen abiertos (visible al
-            // recargar); sin selección van plegados.
-            ->toContain('<details class="filter-group" open')
-            ->and(call_vitrina([]))->not->toContain('<details class="filter-group" open');
+            // El switch accesible anuncia el estado real; sin selección, false.
+            ->toContain('role="switch" aria-checked="true"')
+            ->and(call_vitrina([]))->toContain('role="switch" aria-checked="false"')
+            // El rediseño eliminó los acordeones: todo el panel está visible.
+            ->and($html)->not->toContain('<details');
     });
 
     it('no emite el centinela de scroll cuando no queda listado por cargar', function () {
@@ -240,14 +248,43 @@ describe('index.php con selección (RF-11 a RF-13)', function () {
             ->toContain('hidden>Cargar más motos</button>');
     });
 
-    it('emite el script de alineación sólo cuando hay listado', function () {
-        // Sin motos no hay grilla ni caja contra la que alinear.
-        expect(call_vitrina([]))->not->toContain('/js/feed-align.js');
+    it('emite el detector de fotos sólo cuando hay listado y ya no el de alineación', function () {
+        // Sin motos no hay grilla ni fotos que revisar.
+        expect(call_vitrina([]))
+            ->not->toContain('/js/card-photo.js')
+            ->not->toContain('/js/feed-align.js');
 
         vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
 
-        // Con listado, feed-align.js estira la primera fila hasta el pie del
-        // panel (sólo en PC; ver public/js/feed-align.js).
-        expect(call_vitrina([]))->toContain('/js/feed-align.js');
+        // La altura ahora la resuelve el CSS (grilla 2×1fr + flex), así que
+        // feed-align.js se eliminó; card-photo.js sólo decide el encaje.
+        expect(call_vitrina([]))
+            ->toContain('/js/card-photo.js')
+            ->not->toContain('/js/feed-align.js');
+    });
+
+    it('emite el botón desplegable "Filtros" con su estado ARIA y la clase js', function () {
+        $html = call_vitrina([]);
+
+        // Botón de celular: cerrado de fábrica y apuntando al panel, dentro
+        // del contenedor de columna que habilita el sticky en escritorio.
+        expect($html)->toContain('class="filters-toggle"')
+            ->toContain('aria-expanded="false"')
+            ->toContain('aria-controls="filters-panel"')
+            ->toContain('id="filters-panel"')
+            ->toContain('class="vitrina-sidebar"')
+            // La clase .js se pone en el <html> por JS (mejora progresiva):
+            // sin ella el panel queda abierto.
+            ->toContain("document.documentElement.classList.add('js')");
+    });
+
+    it('muestra el contador en el botón de filtros cuando hay selección activa', function () {
+        vitrina_seed_bike(test_db(), 0, 'Moto A', 'Alpha');
+
+        // Un parámetro informado → "Filtros (1)" (dos si también hay status).
+        expect(call_vitrina(['condition' => 'used']))->toContain('Filtros (1 activos)');
+
+        // Sin selección no hay contador ni aria-label extra en el botón.
+        expect(call_vitrina([]))->not->toContain('aria-label="Filtros');
     });
 });

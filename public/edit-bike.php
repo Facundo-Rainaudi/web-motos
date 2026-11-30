@@ -298,6 +298,13 @@ require __DIR__ . '/../views/header.php';
     <h1>Editar publicación</h1>
     <p class="muted">Elegí fotos en los recuadros vacíos y corregí los datos: todo se guarda junto con "Guardar cambios". Ningún cambio mueve la moto de lugar en el feed.</p>
 
+    <?php
+    // Mismo aviso que al publicar: sin WhatsApp los compradores no contactan.
+    $me = find_user_by_id($db, (int) current_user_id());
+    if ($me !== null && !has_valid_whatsapp($me['phone'] ?? null)): ?>
+        <p class="warn">Todavía no cargaste tu WhatsApp: los compradores no van a poder contactarte. <a href="/profile.php">Cargalo en Mi cuenta</a>.</p>
+    <?php endif; ?>
+
     <!-- Un SOLO formulario: la grilla de fotos y los datos viajan juntos,
          así "Guardar cambios" guarda ambos de una (arreglo del bug en que
          la foto elegida se perdía porque vivía en otro formulario). Las

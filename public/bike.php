@@ -1,20 +1,27 @@
 <?php
-// public/bike.php — detalle de una moto (RF-5, H5).
+// public/bike.php — detalle de una moto (RF-5, H5), ahora PÚBLICO.
 //
-// Con sesión iniciada se ve todo: título, marca, estado, precio con moneda,
-// descripción literal, sus fotos en carrusel (una a la vez con botones ◀ ▶),
-// el nombre del vendedor y la fecha de publicación. Sin sesión se pide registrarse o iniciar sesión sin filtrar
-// ningún dato. Moto inexistente o borrada → mensaje de "no disponible" sin
-// datos. Nunca se muestra el teléfono del vendedor (RNF-4).
+// Cualquiera ve: título, marca, estado, precio con moneda, descripción
+// literal, sus fotos en carrusel, el nombre del vendedor y la fecha de
+// publicación (rediseño 2026-11-26: se quitó el login obligatorio). Moto
+// inexistente o borrada → mensaje de "no disponible" sin datos. Nunca se
+// muestra el teléfono/WhatsApp del vendedor (RNF-4): el contacto va por la
+// ruta /moto/{id}/contactar.
 
 declare(strict_types=1);
 
 require __DIR__ . '/../src/bootstrap.php';
 session_start_secure();
-require_login_or_redirect();
 
 $bikeId = (int) ($_GET['id'] ?? 0);
 $bike = $bikeId > 0 ? find_bike_with_owner(db_connect(), $bikeId) : null;
+
+// Datos para el control de contacto (views/whatsapp_contact.php). El WhatsApp
+// del vendedor se usa sólo para decidir si hay número válido, jamás se imprime.
+$viewerId = current_user_id();
+$isOwner = $bike !== null && $viewerId !== null && (int) $bike['user_id'] === $viewerId;
+$sold = $bike !== null && $bike['status'] === 'sold';
+$hasWhatsapp = $bike !== null && has_valid_whatsapp($bike['seller_whatsapp'] ?? null);
 
 $pageTitle = $bike === null
     ? 'Moto no disponible — Bike Center'
@@ -29,7 +36,6 @@ require __DIR__ . '/../views/header.php';
 <?php else: ?>
     <?php
     $photos = list_photos(db_connect(), (int) $bike['id']);
-    $sold = $bike['status'] === 'sold';
     ?>
     <h1><?= htmlspecialchars($bike['title']) ?></h1>
     <p class="bike-brand">
@@ -40,6 +46,12 @@ require __DIR__ . '/../views/header.php';
         <?= htmlspecialchars($bike['currency']) ?> <?= htmlspecialchars(format_price($bike['price'])) ?>
     </p>
     <p class="badge <?= $sold ? 'badge-sold' : 'badge-available' ?>"><?= $sold ? 'Vendida' : 'Disponible' ?></p>
+
+    <!-- Control de contacto junto al precio (escritorio; en celular se
+         oculta y aparece en la barra fija de abajo). -->
+    <div class="contact-inline">
+        <?php require __DIR__ . '/../views/whatsapp_contact.php'; ?>
+    </div>
 
     <?php if ($photos !== []): ?>
         <!-- Carrusel de fotos (RF-5): se ve una por vez con botones ◀ ▶ y
@@ -74,6 +86,13 @@ require __DIR__ . '/../views/header.php';
         <dt>Publicada el</dt>
         <dd><?= date('d/m/Y H:i', strtotime($bike['created_at'])) ?></dd>
     </dl>
+
+    <!-- Barra fija inferior (sólo celular): precio a la izquierda y el control
+         de contacto a la derecha, siempre a mano. En escritorio está oculta. -->
+    <div class="detail-sticky-bar">
+        <span class="detail-sticky-price"><?= htmlspecialchars($bike['currency']) ?> <?= htmlspecialchars(format_price($bike['price'])) ?></span>
+        <?php require __DIR__ . '/../views/whatsapp_contact.php'; ?>
+    </div>
 
     <p><a href="/index.php">Volver a la vitrina</a></p>
 <?php endif; ?>

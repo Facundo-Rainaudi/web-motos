@@ -55,24 +55,103 @@ function validate_full_name(string $fullName): array
 }
 
 /**
- * Valida el teléfono: exactamente 10 dígitos; se ignoran espacios y guiones
- * que el usuario haya tipeado, y no se admite "+" ni código de país.
- * Devuelve el formato que guarda la base: "+54 11" seguido de los 10 dígitos,
- * el que usará el contacto por WhatsApp en una spec posterior (RF-1).
+ * Normaliza un número de WhatsApp argentino al formato internacional, o
+ * devuelve null si no lo puede resolver sin ambigüedad.
+ *
+ * Reglas (Argentina): el resultado es "549" + código de área (sin 0) + número
+ * (sin el "15" de celular), exactamente 13 dígitos. Se aceptan espacios,
+ * guiones, paréntesis y el signo "+". Casos cubiertos:
+ *   "+54 9 3576 41-4414" → 5493576414414
+ *   "03576 15414414"     → 5493576414414
+ *   "3576414414"         → 5493576414414
+ *   "11 15 2345 6789"    → 5491123456789
+ * Si no encaja en ninguna forma (longitud rara o "15" en más de una posición
+ * posible), devuelve null para que se trate como número no cargado/ambiguo.
  */
-function validate_phone(string $phone): array
+function normalize_whatsapp(string $input): ?string
 {
-    $digits = str_replace([' ', '-'], '', trim($phone));
+    // Sólo dígitos: se ignoran espacios, guiones, paréntesis y "+".
+    $digits = preg_replace('/\D+/', '', $input);
 
-    if (preg_match('/^[0-9]{10}$/', $digits) !== 1) {
+    if ($digits === '') {
+        return null;
+    }
+
+    // Prefijo internacional de llamada "00" (si viniera).
+    while (str_starts_with($digits, '00')) {
+        $digits = substr($digits, 2);
+    }
+
+    // Código de país "54". Si sigue un "9", es el indicador de celular del
+    // formato internacional (549 + área + número): se quita también.
+    if (str_starts_with($digits, '54')) {
+        $digits = substr($digits, 2);
+
+        if (str_starts_with($digits, '9')) {
+            $digits = substr($digits, 1);
+        }
+    } elseif (str_starts_with($digits, '0')) {
+        // Formato nacional con troncal 0 (0 + área + número, quizá con 15).
+        $digits = substr($digits, 1);
+    }
+
+    // Si ya quedó "área + número" exacto (10 dígitos), listo.
+    if (strlen($digits) === 10) {
+        return '549' . $digits;
+    }
+
+    // Si quedaron 12 dígitos, el "15" de celular está entre el área y el
+    // número. El "15" sólo es válido si queda entre un área de 2 a 4 dígitos
+    // y el número (6 a 8 dígitos): así un "15" que en realidad es parte del
+    // número (ej. al final) no se confunde con el prefijo de celular. Si no
+    // hay UN único candidato válido, es ambiguo y se rechaza.
+    if (strlen($digits) === 12) {
+        $candidates = [];
+
+        for ($i = 2; $i <= 4; $i++) {
+            if (substr($digits, $i, 2) === '15') {
+                $candidates[] = substr($digits, 0, $i) . substr($digits, $i + 2);
+            }
+        }
+
+        $candidates = array_values(array_unique($candidates));
+
+        if (count($candidates) === 1 && strlen($candidates[0]) === 10) {
+            return '549' . $candidates[0];
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Valida el número de WhatsApp (rediseño 2026-11-26): usa normalize_whatsapp()
+ * y exige que el resultado sea "549" + 10 dígitos. Devuelve el número
+ * normalizado listo para guardar o un error en español.
+ */
+function validate_whatsapp(string $whatsapp): array
+{
+    $normalized = normalize_whatsapp($whatsapp);
+
+    if ($normalized === null) {
         return [
             'ok' => false,
             'value' => null,
-            'error' => 'El teléfono debe tener exactamente 10 dígitos, sin letras ni signos.',
+            'error' => 'El número de WhatsApp no es válido. Usá tu número sin 0 ni 15, por ejemplo: 3576 414414.',
         ];
     }
 
-    return ['ok' => true, 'value' => '+54 11 ' . $digits, 'error' => null];
+    return ['ok' => true, 'value' => $normalized, 'error' => null];
+}
+
+/**
+ * Dice si un teléfono guardado ya es un WhatsApp válido ("549" + 10 dígitos).
+ * Lo usan el detalle (para decidir botón vs. aviso) y los avisos de "completá
+ * tu número" sin exponer el dato en la vista.
+ */
+function has_valid_whatsapp(?string $whatsapp): bool
+{
+    return $whatsapp !== null && preg_match('/^549[0-9]{10}$/', $whatsapp) === 1;
 }
 
 /**
