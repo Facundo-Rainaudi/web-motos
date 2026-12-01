@@ -40,8 +40,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Iniciar sesión — Bike Center';
 require __DIR__ . '/../views/header.php';
 ?>
-<section class="card">
-    <h1>Iniciar sesión</h1>
+<section class="card auth-card">
+    <img class="auth-logo" src="/logo/logo-bike-center.svg" alt="Bike Center" width="188" height="40">
+    <h1 class="auth-title">Iniciar sesión</h1>
+    <p class="auth-subtitle">Entrá a tu cuenta para publicar y ver motos.</p>
 
     <?php if ($error !== null): ?>
         <p class="error"><?= htmlspecialchars($error) ?></p>
@@ -59,6 +61,6 @@ require __DIR__ . '/../views/header.php';
         <button type="submit" class="button">Entrar</button>
     </form>
 
-    <p class="muted">¿Todavía no tenés cuenta? <a href="/register.php">Creala acá</a></p>
+    <p class="auth-alt">¿Todavía no tenés cuenta? <a href="/register.php">Creá tu cuenta</a></p>
 </section>
 <?php require __DIR__ . '/../views/footer.php';

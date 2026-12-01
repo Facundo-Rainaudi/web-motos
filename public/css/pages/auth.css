@@ -1,5 +1,82 @@
-/* public/css/pages/auth.css — login (login.php) y registro (register.php).
-   Hoy no hay reglas propias: las dos pantallas se arman con la tarjeta
-   (components/card.css), los campos y mensajes (components/forms.css) y
-   los botones (components/buttons.css). Este archivo queda como el lugar
-   reservado para lo que sea exclusivo de estas páginas. */
+/* public/css/pages/auth.css — login (login.php) y registro (register.php):
+   tarjeta compacta centrada con logo, título, campos y botón de marca
+   (rediseño 2026-12-01). Lo compartido (campos, mensajes) sigue viviendo en
+   components/; acá sólo lo exclusivo de estas dos pantallas. */
+/* Tarjeta angosta y centrada, con una sombra suave para "flotar" sobre el
+   fondo (excepción puntual a las superficies planas del resto del sitio). */
+.auth-card {
+    max-width: 400px;
+    margin-inline: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px rgba(22, 35, 63, 0.08);
+}
+
+/* Logo claro centrado arriba de la tarjeta (el ancho/height del <img> evita
+   que la página salte al cargar). */
+.auth-logo {
+    display: block;
+    width: auto;
+    height: 40px;
+    margin: 0 auto var(--space-4);
+}
+
+/* Título centrado y subtítulo gris. */
+.auth-title {
+    margin: 0 0 var(--space-1);
+    font-size: 24px;
+    text-align: center;
+}
+
+.auth-subtitle {
+    margin: 0 0 var(--space-4);
+    color: var(--color-ink-soft);
+    text-align: center;
+}
+
+/* Campos con más aire, igual que el panel de filtros: 46px de alto, borde
+   suave y radio 10. */
+.auth-card input[type="email"],
+.auth-card input[type="password"],
+.auth-card input[type="text"],
+.auth-card input[type="tel"] {
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--color-field-line);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+}
+
+.auth-card input:focus {
+    border-color: var(--color-teal);
+}
+
+/* Botón de acción: teal, ancho completo, 48px de alto. */
+.auth-card .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: var(--space-4);
+    background: var(--color-teal);
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.auth-card .button:hover {
+    background: var(--color-teal-hover);
+}
+
+/* Enlace alternativo ("crear cuenta" / "iniciar sesión") centrado. */
+.auth-alt {
+    margin: var(--space-3) 0 0;
+    color: var(--color-ink-soft);
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-alt a {
+    color: var(--color-teal);
+    font-weight: 700;
+}

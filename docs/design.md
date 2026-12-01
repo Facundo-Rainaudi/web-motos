@@ -81,6 +81,13 @@ además, uno de los "tales" de diseño genérico que marca la skill
   Colores de marca: `#16233f` navy, `#2b808b` teal, `#4fb3bf` teal claro,
   `#1f5f68` teal oscuro. Tipografía del logo: Space Grotesk 700/500, ya
   convertida a trazos en el SVG (no hace falta cargar la fuente).
+- **Login y registro (tarjeta de auth)** (2026-12-01): pantallas compactas y
+  centradas. La tarjeta se angosta a `max-width: 400px` con radio 16 y una
+  sombra suave (excepción puntual a las superficies planas), el logo claro
+  `logo-bike-center.svg` va centrado arriba (40px), título centrado +
+  subtítulo gris, campos de 46px (igual que el panel de filtros) y botón
+  teal a ancho completo. El enlace alternativo ("crear cuenta"/"iniciar
+  sesión") va centrado abajo, en teal. Todo en `pages/auth.css`.
 - **Foco visible global**: aro de 2 px `--color-teal` con
   `:focus-visible` en botones, inputs, selects, textareas y enlaces
   (accesibilidad con Teclado, rediseño 2026-11-26).

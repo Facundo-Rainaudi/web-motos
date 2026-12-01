@@ -49,9 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Crear cuenta — Bike Center';
 require __DIR__ . '/../views/header.php';
 ?>
-<section class="card">
-    <h1>Crear cuenta</h1>
-    <p class="muted">Registrate para publicar motos y ver el detalle completo de las publicaciones.</p>
+<section class="card auth-card">
+    <img class="auth-logo" src="/logo/logo-bike-center.svg" alt="Bike Center" width="188" height="40">
+    <h1 class="auth-title">Crear cuenta</h1>
+    <p class="auth-subtitle">Registrate para publicar motos y ver el detalle completo.</p>
 
     <?php if (isset($errors['_form'])): ?>
         <p class="error"><?= htmlspecialchars($errors['_form']) ?></p>
@@ -90,6 +91,6 @@ require __DIR__ . '/../views/header.php';
         <button type="submit" class="button">Crear cuenta</button>
     </form>
 
-    <p class="muted">¿Ya tenés cuenta? <a href="/login.php">Iniciar sesión</a></p>
+    <p class="auth-alt">¿Ya tenés cuenta? <a href="/login.php">Iniciá sesión</a></p>
 </section>
 <?php require __DIR__ . '/../views/footer.php';

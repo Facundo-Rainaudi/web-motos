@@ -12,14 +12,16 @@
 // - moto vendida → 410 Gone (no se contacta).
 // - vendedor sin número válido → 404 (nada que redirigir).
 // - excede el rate limit (20/min por IP) → 429.
-// - sin login por defecto (REQUIRE_LOGIN_TO_CONTACT = false).
+// - sin sesión → redirect a /login.php (REQUIRE_LOGIN_TO_CONTACT = true).
 
 declare(strict_types=1);
 
 require __DIR__ . '/../src/bootstrap.php';
+session_start_secure();
 
-// Decisión fácil de cambiar: ¿hace falta login para contactar? Por defecto no.
-const REQUIRE_LOGIN_TO_CONTACT = false;
+// Decisión fácil de cambiar: ¿hace falta login para contactar? Por defecto
+// sí (2026-12-01): el detalle ya pide login, así que contactar también.
+const REQUIRE_LOGIN_TO_CONTACT = true;
 
 // El número viaja en la redirección, no se cachea.
 header('Cache-Control: no-store');

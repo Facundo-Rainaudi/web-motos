@@ -1,17 +1,18 @@
 <?php
-// public/bike.php — detalle de una moto (RF-5, H5), ahora PÚBLICO.
+// public/bike.php — detalle de una moto (RF-5, H5).
 //
-// Cualquiera ve: título, marca, estado, precio con moneda, descripción
+// Requiere sesión: un visitante que no inició sesión es redirigido al login.
+// Con sesión se ve: título, marca, estado, precio con moneda, descripción
 // literal, sus fotos en carrusel, el nombre del vendedor y la fecha de
-// publicación (rediseño 2026-11-26: se quitó el login obligatorio). Moto
-// inexistente o borrada → mensaje de "no disponible" sin datos. Nunca se
-// muestra el teléfono/WhatsApp del vendedor (RNF-4): el contacto va por la
-// ruta /moto/{id}/contactar.
+// publicación. Moto inexistente o borrada → mensaje de "no disponible" sin
+// datos. Nunca se muestra el teléfono/WhatsApp del vendedor (RNF-4): el
+// contacto va por la ruta /moto/{id}/contactar.
 
 declare(strict_types=1);
 
 require __DIR__ . '/../src/bootstrap.php';
 session_start_secure();
+require_login_or_redirect();
 
 $bikeId = (int) ($_GET['id'] ?? 0);
 $bike = $bikeId > 0 ? find_bike_with_owner(db_connect(), $bikeId) : null;

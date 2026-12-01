@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-01
+
+- **El detalle de moto vuelve a requerir login**. Un visitante sin sesión que
+  hace click en una moto de la vitrina es redirigido a `login.php`
+  (`require_login_or_redirect()` en `public/bike.php`). La ruta de contacto
+  `/moto/{id}/contactar` también pide sesión (`REQUIRE_LOGIN_TO_CONTACT =
+  true` + `session_start_secure()` en `public/contactar.php`), para no dejar
+  una vía de contacto abierta sin cuenta.
+
+- **Rediseño de login y registro**. Las dos pantallas pasaron de una card de
+  760px a una tarjeta compacta centrada (`max-width: 400px`, radio 16, sombra
+  suave) con el logo claro arriba, título centrado + subtítulo, campos de
+  46px y botón teal a ancho completo. Estilos en `pages/auth.css`; marcado en
+  `login.php` y `register.php`.
+
 ## 2026-11-30
 
 - **Nuevo logo de Bike Center**. Se reemplazó el logo inline (cuadrado teal
